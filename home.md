@@ -5,9 +5,10 @@ Unity開発の技術知識、実験、規約を管理します。**調査・公�
 ## 入口
 
 - [技術分野の索引](topics.md)
-- [現在の開発規約案：設計](development/engineering-principles.md)
-- [現在の開発規約案：C#書式・コメント](development/csharp-style.md)
-- [現在の開発規約案：検証と計測](development/validation-policy.md)
+- [現在の開発規約案：設計](development/engineering-design-principles.md)
+- [現在の開発規約案：C#書式・コメント](development/code-formatting-standards.md)
+- [開発規約の全体索引](development/README.md)
+- [Rendering規約](development/rendering-standards.md)
 - [新規知識の分類方法](meta/folder-rules.md)
 - [ノートの雛形](meta/templates/explanation.md)
 - [Vaultの実装仕様](meta/unity-spec.md)

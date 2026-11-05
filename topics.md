@@ -6,12 +6,17 @@
 
 対象分類: OOD / DOTS / Editor / Performance / Rendering (common・brp・srp・urp・hdrp) / Animation / Unity Version差分。
 
-## 開発規約（移植案）
+## 開発規約（全文をローカル配置・採用レビュー待ち）
 
-- [Engineering原則](development/engineering-principles.md)
-- [C#書式・日本語コメント](development/csharp-style.md)
-- [Evidence・Performance検証](development/validation-policy.md)
-- [Shaderレビュー](development/shader-review.md)
+- [development/ 規約索引](development/README.md)
+- [設計原則](development/engineering-design-principles.md)
+- [C#規約](development/coding-standards.md)
+- [C#書式](development/code-formatting-standards.md)
+- [命名](development/type-naming-standards.md)
+- [日本語コメント](development/japanese-code-comment-standards.md)
+- [Rendering](development/rendering-standards.md)
+- [Shader Performance](development/shader-performance-standards.md)
+- [レビューChecklist](development/review-checklist.md)
 
 ## 運用
 

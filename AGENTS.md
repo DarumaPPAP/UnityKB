@@ -19,7 +19,7 @@
 
 - 読取が許可されてもGit Commit/Push、GitHub PR/Merge、Unityプロジェクト編集、削除が許可されたことにはならない。明示的な依頼の範囲のみ変更する。
 - UnityAgent・Resource Centerは独立して維持する。自動Pullや自動書込連携を勝手に追加しない。
-- `development/`にある`status: draft`の移植規約はレビュー待ちであり、UnityAgent側のポリシーを自動上書きしない。移植元は[provenance](meta/provenance/unityagent-policy-import.md)を参照。
+- `development/`にはUnityAgentの`docs/standards/`から規約本文をローカル移植している。[規約索引](development/README.md)で責務・採用状態を確認する。`status: draft`は正式採用を意味しない。Agent専用文書は参照用であり、UnityKBへの実行命令として適用しない。移植元は[provenance](meta/provenance/unityagent-policy-import.md)を参照。
 - `temp/`の内容を勝手に削除・永続化しない。重要な判断や測定結果は恒久的ノートへ昇格を提案する。
 - GitHub Private Repository `DarumaPPAP/UnityKB` を必須のリモートとして扱う。初回Push済み・Private・Actions成功の確認なしに導入完了と報告しない。
 - 規範の変更は差分を説明し、原則Branch/PRでレビューを提案する。自動Merge、Force Push、既存ノートへの大量上書きは禁止。

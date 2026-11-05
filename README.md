@@ -51,7 +51,7 @@ GitHubのActionsタブで`UnityKB Validation`が成功していることを確�
 
 ## 運用
 
-新しい技術知識は`inbox/`→`domain/`、共通の個人規約は`development/`へ整理。Version固有の差分だけ`domain/version/<major.minor>/`に分類します。正本は重複させません。
+新しい技術知識は`inbox/`→`domain/`、共通の個人規約は[`development/`](development/README.md)へ整理。UnityAgentの規約は外部リンクだけでなく本文をローカル配置しており、参照用文書と採用候補を区別します。Version固有の差分だけ`domain/version/<major.minor>/`に分類します。正本は重複させません。
 
 ```powershell
 # 通常はまず差分と検査

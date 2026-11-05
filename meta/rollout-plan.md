@@ -28,7 +28,8 @@ GitHub Private Repositoryへの初回PushとActions成功まで導入完了と�
 - [ ] Vaultを開いてWikilinks OFF、相対リンク、添付先、temp除外を確認。
 - [ ] `home.md`から`topics.md`と仕様へ移動できる。
 - [ ] テストノートを`inbox/`に作成し、Branch/PR→CI確認→明示Mergeの運用を確認。
-- [ ] `development/`の移植規約ドラフトをレビューし、採用判断する。
+- [x] `docs/standards/`の原文を`development/`へローカル配置（命名規則変換・参照先更新）。
+- [ ] `development/`の移植規約ドラフトをレビューし、UnityKBで採用する項目を判断する。
 
 ## Exit Criteria
 

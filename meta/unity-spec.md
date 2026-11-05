@@ -392,6 +392,8 @@ flowchart LR
 | Rendering | Shader/URPの契約、Variant、CPU/GPU負荷、実機検証 | `development/`（規約）と`domain/`（背景理論） |
 | Test/Evidence | 静的/Compile/Editor/Player/実機/Performanceの区別 | `development/` |
 
+**配置上の実装注記（2026-11-05）**：UnityAgentの`docs/standards/`一式を、ローカルの`development/`へファイル名・フォルダ名をkebab-caseへ変換して配置する。元の`ShaderPerformance/`は`development/shader-performance/`へ配置する。詳細は[開発規約索引](../development/README.md)。原文の意味は保持し、移植元Commitを[Provenance](provenance/unityagent-policy-import.md)に記録する。移植直後は`status: draft`であり、採用済みのUnityKB規約とは区別する。Agent運用に限定される文書は参照専用とする。
+
 ### 6.2 移植しないもの
 
 - UnityAgent固有のOrchestration、Task Graph、Approval、Provider、SubAgent、Runtime、Persistence、独自CLI。
