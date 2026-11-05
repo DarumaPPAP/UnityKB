@@ -1,3 +1,9 @@
+---
+title: "UnityKB 開発規約索引"
+type: reference
+status: reviewed
+---
+
 # UnityKB 開発規約索引
 
 UnityAgentの`docs/standards/`を、外部リンクだけに依存せず`development/`以下へ**実ファイルとして配置**しています。移植元: [移植記録](../meta/provenance/unityagent-policy-import.md)。ファイル名はkebab-case、フォルダ名`ShaderPerformance`は`shader-performance`へ変更しました。
