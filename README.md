@@ -1,2 +1,83 @@
 # UnityKB
-Unity Knowledge Base
+
+Unity開発の知識を、調査 → 検証 → 採用判断 → 維持まで管理するMarkdown Vaultです。
+
+**必須：GitHub Private Repository (`DarumaPPAP/UnityKB`) + ローカルGit + Obsidian + Python。** ローカルGitだけでは導入完了としません。
+
+- GitHubは正規リモート（履歴共有・復旧経路）。ローカルVaultは執筆・編集するWorking Treeです。
+- `main`は統合用。導入後の規範変更は原則`feature/*` / `chore/*`等のBranchとPull Requestでレビュー。
+- 自動Commit / Push / Merge、Force Push、既存リポジトリへの上書きは禁止。
+- GitHub ActionsはPRと`main`へのPushでS1〜S10・テストを読み取り専用で実行します。
+
+## Windows導入（GitHub Web作成済み）
+
+`DarumaPPAP/UnityKB` はGitHubのWeb画面で作成済みです。**新たにRepositoryを作成したり、`git init`で別履歴を作る必要はありません。** `main`へ初期実装のPull RequestがMergeされた後、以下の手順で導入します。
+
+### 1. GitHubからClone（最優先）
+
+[Git for Windows](https://git-scm.com/downloads/win)、Python 3.10以上、[Obsidian](https://obsidian.md/)を用意します。Private RepositoryへのGit認証をWindowsで済ませておいてください。Git Credential Manager等、GitHubが案内する認証手段を利用します。
+
+```powershell
+New-Item -ItemType Directory -Force -Path D:\Knowledge | Out-Null
+cd D:\Knowledge
+git clone https://github.com/DarumaPPAP/UnityKB.git
+cd .\UnityKB
+git remote -v
+git status --short
+```
+
+すでに`D:\Knowledge\UnityKB`が存在する場合はCloneで上書きしません。退避・差分確認の後、既存Worktreeの移行方法を判断してください。**ZIPの単純展開からの`git init`は、Web上の既存`main`と履歴が分岐するため推奨しません。**
+
+### 2. 検証環境とローカルチェック
+
+```powershell
+py -3 -m venv temp\.venv
+.\temp\.venv\Scripts\python.exe -m pip install -r meta\tools\requirements-test.txt
+.\temp\.venv\Scripts\python.exe -m pytest -q meta\tools\tests
+.\meta\tools\check-vault.cmd
+```
+
+S1〜S10のエラー0を確認します。GitHubのPrivate設定はGitHubのWeb画面で再確認してください。到達性・Default Branch・remote SHAを同時に検証する場合だけ、[GitHub CLI](https://cli.github.com/)で認証した上で`check-vault.cmd --verify-remote`を実行します。
+
+### 3. Obsidianを開く
+
+Obsidianで **Open folder as vault** を選択し、`D:\Knowledge\UnityKB`を開きます。`Use Wikilinks`をOFF、相対Markdownリンク、リンク自動更新ON、添付フォルダ`attachments/`、除外`temp/`を確認します。
+
+Obsidian Gitは任意です。初期はAuto commit/sync、Auto pull、空Stage時の全StageをOFFにします。
+
+### 4. GitHub側のCIを確認
+
+GitHubのActionsタブで`UnityKB Validation`が成功していることを確認します。CIは読み取り専用の静的検証とPython回帰テストであり、Unity Editorや実機テストは行いません。
+
+## 運用
+
+新しい技術知識は`inbox/`→`domain/`、共通の個人規約は`development/`へ整理。Version固有の差分だけ`domain/version/<major.minor>/`に分類します。正本は重複させません。
+
+```powershell
+# 通常はまず差分と検査
+git status --short
+.\meta\tools\check-vault.cmd
+# 規範・構造変更はBranch/PRでレビュー。対象ファイルだけStage
+# git switch -c chore/<task-name>
+# git add -- <対象ファイル>
+# git diff --cached
+# git commit -m "..."
+# git push -u origin chore/<task-name>
+# gh pr create --base main --head chore/<task-name>
+```
+
+PRのMergeはユーザーが内容・CIを確認した後に明示的に行います。Force PushとAuto Mergeは行いません。GitHub Branch保護/Rulesetはプラン条件を確認して可能な場合に設定します（未設定なら手動の運用ルールを維持）。
+
+## Validator
+
+- S1〜S9: Vault構成、YAML、リンク、Git Index/Commit。
+- S10: GitHub `origin`の正しいURL。`--verify-remote`でPrivate/Default Branch/remote SHAの実確認。
+- `--pre-commit`: 初回セットアップ専用の例外。最終受け入れには使用不可。
+- テスト: `temp/.venv/Scripts/python.exe -m pytest -q meta/tools/tests`。
+- 出典・Unity APIの技術的正確性、リンクのアンカー完全一致、外部URLの生存は自動PASSを保証しません。
+
+関連: [仕様](meta/unity-spec.md)、[導入計画](meta/rollout-plan.md)、[GitHub必須ADR](meta/decisions/0003-github-required.md)、[AIルール](AGENTS.md)。
+
+## 未適用項目
+
+本実装はGitHubのPull Requestでレビュー後に`main`へMergeし、その状態をWindowsへCloneして利用します。WindowsのObsidian設定とGitHub認証はローカルで行います。配布物に`.git/`、個人のトークンや秘密鍵は含めません。

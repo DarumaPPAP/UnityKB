@@ -1,0 +1,31 @@
+# UnityKB AI編集ガイド
+
+## Authorityと対象
+
+- 最上位の規範は[システム仕様](meta/unity-spec.md)。配置判断は[folder-rules](meta/folder-rules.md)。この文書はAIの補助ルールであり、ファイルシステムやGitのアクセス権を付与しない。
+- 依頼がFact調査、Domain知識の編集、規約改訂、実験、実装支援のどれかを最初に判断する。十分な範囲に絞って既存ノートを読み、Vault全体を毎回コンテキストへ投入しない。
+- 規約案は`development/`、事実・仕組みは`domain/`、外部接続境界は`external-pipeline/`、未整理は`inbox/`、作業中の短期資料は`temp/`に置く。
+- `domain/version/`はRelease間の差分だけ。Release系統 `"6000.3"` と完全Editorバージョン `"6000.3.12f1"` を混同しない。存在しないVersion資料を埋めるために生成しない。
+
+## 編集前の確認
+
+1. 更新対象の技術と適用条件（Unity/Package/Render Pipeline/Platform）が既存の正本にあるか検索する。実在する既存ノートを優先。
+2. 情報を「原典に記載」「コード静的調査」「実測」「推論」「個人の採用判断」に分ける。分からないものは未確認として残す。
+3. `status: reviewed`をSource・Compile・Editor・Player・Device・Performanceの検証済みへ読み替えない。
+4. URL・GitHubソース・Release Notesを使った場合は根拠と確認日を記録する。内部実装やAPI名を推測で作らない。
+5. 本文のリンクは相対Markdownリンク。ファイル名はkebab-case。Versionノートは`release_line`で分類し、異なるVersionへ長文複製しない。
+
+## 変更・実行の境界
+
+- 読取が許可されてもGit Commit/Push、GitHub PR/Merge、Unityプロジェクト編集、削除が許可されたことにはならない。明示的な依頼の範囲のみ変更する。
+- UnityAgent・Resource Centerは独立して維持する。自動Pullや自動書込連携を勝手に追加しない。
+- `development/`にある`status: draft`の移植規約はレビュー待ちであり、UnityAgent側のポリシーを自動上書きしない。移植元は[provenance](meta/provenance/unityagent-policy-import.md)を参照。
+- `temp/`の内容を勝手に削除・永続化しない。重要な判断や測定結果は恒久的ノートへ昇格を提案する。
+- GitHub Private Repository `DarumaPPAP/UnityKB` を必須のリモートとして扱う。初回Push済み・Private・Actions成功の確認なしに導入完了と報告しない。
+- 規範の変更は差分を説明し、原則Branch/PRでレビューを提案する。自動Merge、Force Push、既存ノートへの大量上書きは禁止。
+
+## 検証と報告
+
+- ノート変更後に`python meta/tools/check_vault.py`（Windowsでは`meta\tools\check-vault.cmd`）を実行する。
+- ローカルGitとGitHub Private Remoteは両方必須。VaultでGitを初期化し必須構成ファイルを追跡する。初回導入時のみ`--pre-commit`の未Commit・未origin WARNを許容するが、導入完了には`--verify-remote`でPrivate/Push済みを確認し、Actionsの成功も必要。通常検証S9/S10 ERRORは修正対象。見出しアンカーの一致と外部URLの生存はPhase 1では検査しない。
+- 何を更新したか、根拠、確認済みの範囲、未検証の項目、ユーザー承認待ちを分けて報告する。
