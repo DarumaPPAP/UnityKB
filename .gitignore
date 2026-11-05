@@ -1,0 +1,20 @@
+# 共有するObsidian設定はapp.jsonだけ
+/.obsidian/*
+!/.obsidian/app.json
+
+# 一時作業領域 / Python環境（仮想環境もこの下へ作成）
+/temp/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# OS・エディタ生成物
+.trash/
+.DS_Store
+Thumbs.db
+*.tmp
+
+# Validator開発用ローカル出力
+__pycache__/
+*.pyc
+.pytest_cache/

@@ -1,0 +1,32 @@
+name: UnityKB Validation
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Vault & Validator tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout (read only)
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Setup Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - name: Install validation dependencies
+        run: python -m pip install -r meta/tools/requirements-test.txt
+      - name: Test validator
+        run: python -m pytest -q meta/tools/tests
+      - name: Check Vault (S1-S10, GitHub origin URL only)
+        run: python meta/tools/check_vault.py
