@@ -4,7 +4,7 @@ document_version: "1.2.0"
 type: standard
 status: reviewed
 created: 2026-11-05
-updated: 2026-11-06
+updated: 2026-11-07
 project_root: "D:\\Knowledge\\UnityKB"
 tags:
   - unitykb
@@ -75,7 +75,13 @@ D:\Knowledge\UnityKB\
 │   │   ├── 6000.7/
 │   │   └── 7000.0/
 │   ├── ood/                      # OOD / 設計理論・判断原理
-│   ├── dots/                     # ECS / Jobs / Burst
+│   ├── dots/                     # ECS / Jobs / Burst / DOTS知識
+│   │   ├── fundamentals/         # DOD・Cache・Threading
+│   │   ├── jobs/                 # C# Job System・Burst・Collections
+│   │   ├── ecs/                  # Archetype/Chunk・System・Baking・Structural Change
+│   │   ├── graphics/             # Entities Graphicsと描画境界
+│   │   ├── integrations/         # Physics・Netcode・Character Controller
+│   │   └── adoption/             # 採用判断・Benchmark・公式事例
 │   ├── editor/                   # Editor拡張・Editor API
 │   ├── performance/              # 横断的な性能知識（予算管理・監査等）
 │   │   └── profiler/             # Profiler・CPU/GPU/Memory計測・解析手法
@@ -133,7 +139,7 @@ D:\Knowledge\UnityKB\
 ### 2.3 分野別の境界
 
 - `domain/ood/` は設計原理・適用条件・アンチパターン等の**説明**。`development/` は個人開発で**採用したルール**。同じ原理を別ファイルで長文複製しない。
-- `domain/dots/` はECS/Jobs/Burst特有の仕組み。特定のURP GPU描画最適化なら主題に応じて `rendering/urp/` を正本にし、DOTS側からリンクする。
+- `domain/dots/` はDOD・ECS・Jobs・Burst・Entities Graphics固有の仕組みと導入判断を扱う。`fundamentals/` / `jobs/` / `ecs/` / `graphics/` / `integrations/` / `adoption/`で整理する。URP固有のSetPass・Render Graph・GPU Resident Drawer等は引き続き `rendering/urp/` を正本とし、DOTS側からリンクする。
 - `domain/performance/` はパイプライン横断の性能予算・熱設計・静的診断を扱う。Profiler・CPU/GPU/Memory計測・解析ワークフローの正本は `domain/performance/profiler/` に置く。VATの実測は `animation/`、SRP Batcherの検証は `rendering/` に置ける。
 - `domain/rendering/common/` はGraphicsおよびSRPに共通する理論。`urp/` と `hdrp/` は各パイプラインでの使い方・制約を整理する。SRP BatcherはURPでの利用を主題として `urp/performance/` に置き、他SRPへの適用条件は記事本文に記す。`brp/` はBuilt-in RP固有。
 - `external-pipeline/` は最初は一つのフォルダで開始。Blender/DCCとMCP/APIが増えて、明確な管理負担が出てから`content/`と`integrations/`等に分ける。
@@ -142,6 +148,7 @@ D:\Knowledge\UnityKB\
 ### 2.4 階層・命名・リンク
 
 - 深さ：原則浅くする。ただしURPの知識は検索性を考慮し `domain/rendering/urp/<genre>/filename.md` のジャンル別構成を採用する（`core` / `lighting` / `shaders` / `pipeline` / `effects` / `performance`）。不要な下位階層は作らない。
+- DOTSは横断的なAPI群を含むため `domain/dots/<genre>/filename.md` を採用し、JobsとECS SimulationとEntities Graphicsを一つのノートやフォルダに混在させない。
 - ファイル名：英語 `kebab-case.md` を例外なく適用する（例：`unity-spec.md`、`folder-rules.md`）。大文字の固定名として許容するのは `README.md` と `AGENTS.md` のみ。`home.md`、`topics.md` は小文字。Titleには日本語が使える。
 - フォルダ名：`kebab-case`。Unity Version系統のフォルダ（`6000.3` 等）のみ例外。
 - YAML Propertiesのキー名はファイル名ではないため `snake_case`（`release_line` 等）とする。
