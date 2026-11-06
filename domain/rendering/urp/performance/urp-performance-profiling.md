@@ -53,6 +53,8 @@ tested_editor_versions: []
 
 ## 関連
 
+[横断的なプロファイリング知識](../../../performance/index.md) / [CPUスレッド診断](../../../performance/cpu-thread-diagnostics.md) / [GPU解析](../../../performance/gpu-profiling.md) / [Profile Analyzer](../../../performance/profile-analyzer.md)
+
 [品質設定](../core/overview-and-quality.md) / [Render Graph](../pipeline/render-graph.md) / [SRP Batcher](srp-batcher.md)
 
 ## 確認範囲
