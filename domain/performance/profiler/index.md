@@ -17,6 +17,8 @@ tested_editor_versions: []
 
 ## 目的と適用範囲
 
+[Performanceドメインの親索引](../index.md)から、デバイス予算・静的診断・Profiler計測へ移動できる。
+
 **横断的な計測手法の正本**。URP固有の描画設定やRender Graph最適化の説明は[URP描画性能診断](../../rendering/urp/performance/urp-performance-profiling.md)に残し、ここではCPU、GPU、メモリ、スレッド、測定の再現性、解析ツール、回帰検出を扱う。
 
 2025年eBookは96 PDFページ（表紙込み）で、原文の全コピーではなく実際の判断に使う観測・誤認しやすい点・検証条件に再構成した。

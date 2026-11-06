@@ -24,6 +24,7 @@
 
 ### Performance / Profiler — Unity 6公式eBookの知識
 
+- [Performance全体の索引](domain/performance/index.md)
 - [プロファイリング全体の索引](domain/performance/profiler/index.md)
 - [フレーム予算とCPU/GPU律速](domain/performance/profiler/frame-budget-and-bottleneck.md)
 - [測定ワークフローとBaseline](domain/performance/profiler/profiling-workflow.md)

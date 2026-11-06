@@ -4,7 +4,7 @@ document_version: "1.2.0"
 type: standard
 status: reviewed
 created: 2026-11-05
-updated: 2026-11-05
+updated: 2026-11-06
 project_root: "D:\\Knowledge\\UnityKB"
 tags:
   - unitykb
