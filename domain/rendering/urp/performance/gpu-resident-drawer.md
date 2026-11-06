@@ -51,7 +51,7 @@ eBook p.31は特定のURP 3D Sampleでバッチが3569→506となった例を�
 
 ## 関連
 
-[SRP Batcher](srp-batcher.md) / [URP性能診断](urp-performance-profiling.md)
+[SRP Batcher](srp-batcher.md) / [URP性能診断](urp-performance-profiling.md) / [Entities Graphics（別のBRG利用経路）](../../../dots/graphics/entities-graphics.md)
 
 ## 確認範囲
 
