@@ -8,7 +8,6 @@ source_checked: 2026-11-07
 sources:
   - "https://unity3d.jp/game/game-ebooks/unity-dots/"
   - "https://github.com/Unity-Technologies/EntityComponentSystemSamples"
-  - "https://unity3d.jp/game/game-ebooks/unity-dots/"
 tested_editor_versions: []
 ---
 

@@ -8,6 +8,7 @@ source_checked: 2026-11-07
 sources:
   - "https://unity3d.jp/game/game-ebooks/unity-dots/"
   - "https://docs.unity.com/en-us/engine/6000.3/manual/scripting/programming-distribute-work-threads/job-system"
+  - "https://docs.unity.com/en-us/engine/6000.3/manual/scripting/programming-distribute-work-threads/job-system/jobs"
 tested_editor_versions: []
 ---
 
@@ -31,7 +32,7 @@ tested_editor_versions: []
 
 ## eBookとの時代差
 
-p.10の「8コアなら7 Worker」は原典の**説明用例**。実際のWorker数はPlatform、Job Worker設定、実行環境等に依存し、必ずその数になるとは保証しない。p.11の「Schedule/CompleteはMain Threadのみ」は当時の説明であり、Unity 6000.3での全API規約・例外をここから一般化しない。
+p.10の「8コアなら7 Worker」は原典の**説明用例**。実際のWorker数はPlatform、Job Worker設定、実行環境等に依存し、必ずその数になるとは保証しない。p.11の「Schedule/CompleteはMain Threadのみ」は、Unity 6000.3の公式**Jobs overview**でも通常のC# Job Systemの制約として記載されている。Job本体の実行スレッドと、`Schedule()` / `Complete()`を呼び出すスレッドを混同しない。特殊なJob APIや別の非同期APIについては個別リファレンスで確認する。
 
 ## 失敗条件と検証
 
