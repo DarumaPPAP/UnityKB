@@ -1,6 +1,6 @@
 ---
 title: "UI Toolkit・uGUI・IMGUI採用判断"
-type: decision
+type: explanation
 status: reviewed
 unity_versions:
   - "6000.3"
