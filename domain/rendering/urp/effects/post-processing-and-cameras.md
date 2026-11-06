@@ -46,7 +46,7 @@ Camera 1台、Base+Overlay、Camera2台それぞれで同一画質を構成し�
 
 ## 関連
 
-[Renderer Feature](renderer-features.md) / [URP性能診断](urp-performance-profiling.md)
+[Renderer Feature](../pipeline/renderer-features.md) / [URP性能診断](../performance/urp-performance-profiling.md)
 
 ## 確認範囲
 

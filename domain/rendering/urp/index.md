@@ -17,22 +17,31 @@ tested_editor_versions: []
 
 原典はUnity Technologies（2024）『上級 Unity クリエイター向けユニバーサルレンダーパイプライン（URP）入門 — Unity 6版』。アップロードされた189ページのPDFを対象に章単位で読み、**2026-11-06時点のUnity 6000.3公式資料と照合した知識**を整理した。PDFそのものはリポジトリへ複製しない。
 
+## ジャンル別構成
+
+- `core/`：URP Asset・Quality・レンダリング経路
+- `lighting/`：ライト・影・Light Probe・APV
+- `shaders/`：HLSL Shader・PSOウォームアップ
+- `pipeline/`：Render Graph・Renderer Feature
+- `effects/`：Camera・Volume・Post-processing・VFX表現
+- `performance/`：SRP Batcher・GPU Resident Drawer・描画性能診断
+
 ## 対象ノートと原典の位置
 
 | eBook PDF頁 | 主題 | ノート |
 | --- | --- | --- |
-| 13–30 | URP Asset / Renderer Data / Built-in移行 / 品質 | [品質・初期設定](overview-and-quality.md) |
-| 31–32, 168–170 | GPU Resident Drawer / GPU Occlusion | [GPU Resident Drawer](gpu-resident-drawer.md) |
-| 33–36, 185–187 | Forward / Forward+ / Deferred | [レンダリング経路](rendering-paths.md) |
-| 36–57, 82–91 | ライト / 影 / Rendering Layers / SSAO / Decal | [ライティングと影](lighting-and-shadows.md) |
-| 58–81 | Light Probes / APV / Reflection Probes | [Probeライティング](probe-lighting.md) |
-| 93–104 | URP HLSL / Custom Shader / Shadow | [カスタムシェーダー](custom-shaders.md) |
-| 105–121 | Pipeline Callback / Render Graph / Feature | [Render Graph](render-graph.md)・[Renderer Feature](renderer-features.md) |
-| 122–137 | Volume / Camera Stacking / RenderRequest | [Post-processingとCamera](post-processing-and-cameras.md) |
-| 138–159 | Shader Graph / VFX Graph / 2D / STP / HDR | [ビジュアル機能](visual-tools-and-upscaling.md) |
-| 159–162 | GraphicsStateCollectionとPSO | [PSOトレース](pso-tracing-and-warmup.md) |
-| 163–173, 185–187 | CPU/GPU Profiling / Optimization | [URP性能診断](urp-performance-profiling.md) |
-| 12, 170–171 | SRP Batcher | [SRP共通記事](../srp/srp-batcher.md) |
+| 13–30 | URP Asset / Renderer Data / Built-in移行 / 品質 | [品質・初期設定](core/overview-and-quality.md) |
+| 31–32, 168–170 | GPU Resident Drawer / GPU Occlusion | [GPU Resident Drawer](performance/gpu-resident-drawer.md) |
+| 33–36, 185–187 | Forward / Forward+ / Deferred | [レンダリング経路](core/rendering-paths.md) |
+| 36–57, 82–91 | ライト / 影 / Rendering Layers / SSAO / Decal | [ライティングと影](lighting/lighting-and-shadows.md) |
+| 58–81 | Light Probes / APV / Reflection Probes | [Probeライティング](lighting/probe-lighting.md) |
+| 93–104 | URP HLSL / Custom Shader / Shadow | [カスタムシェーダー](shaders/custom-shaders.md) |
+| 105–121 | Pipeline Callback / Render Graph / Feature | [Render Graph](pipeline/render-graph.md)・[Renderer Feature](pipeline/renderer-features.md) |
+| 122–137 | Volume / Camera Stacking / RenderRequest | [Post-processingとCamera](effects/post-processing-and-cameras.md) |
+| 138–159 | Shader Graph / VFX Graph / 2D / STP / HDR | [ビジュアル機能](effects/visual-tools-and-upscaling.md) |
+| 159–162 | GraphicsStateCollectionとPSO | [PSOトレース](shaders/pso-tracing-and-warmup.md) |
+| 163–173, 185–187 | CPU/GPU Profiling / Optimization | [URP性能診断](performance/urp-performance-profiling.md) |
+| 12, 170–171 | SRP Batcher | [SRP Batcher（URPでの利用）](performance/srp-batcher.md) |
 
 ## 原典と現行仕様を混同しない
 

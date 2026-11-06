@@ -42,7 +42,7 @@ URPの設定は、**パイプラインアセット（品質・影・ライト・
 - Render Scaleを下げると描画ピクセル数は減るが、アップスケール後の画質が落ちる可能性がある。
 - HDRと高精度Color Formatは表現幅と引き換えにRTメモリ・帯域幅が増える可能性がある。
 - QualityごとにAssetを分けると検証が容易になるが、設定ドリフトに注意する。
-- SRP Batcherは描画準備のCPUコスト低減であり、Draw Call自体の削減と同義ではない。詳細は[SRP Batcher](../srp/srp-batcher.md)。
+- SRP Batcherは描画準備のCPUコスト低減であり、Draw Call自体の削減と同義ではない。詳細は[SRP Batcher](../performance/srp-batcher.md)。
 
 ## 検証手順
 
@@ -50,7 +50,7 @@ URPの設定は、**パイプラインアセット（品質・影・ライト・
 
 ## 関連
 
-[レンダリングパス](rendering-paths.md) / [Render Graph](render-graph.md) / [URP性能診断](urp-performance-profiling.md)
+[レンダリングパス](rendering-paths.md) / [Render Graph](../pipeline/render-graph.md) / [URP性能診断](../performance/urp-performance-profiling.md)
 
 ## 確認範囲
 

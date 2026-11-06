@@ -57,7 +57,7 @@ Render Graph ViewerでPass数、カリング、Merge、CopyColor/CopyDepth、Res
 
 ## 関連
 
-[Renderer Feature](renderer-features.md) / [URP性能診断](urp-performance-profiling.md)
+[Renderer Feature](renderer-features.md) / [URP性能診断](../performance/urp-performance-profiling.md)
 
 ## 確認範囲
 

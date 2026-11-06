@@ -5,22 +5,20 @@
 ### Rendering / URP — Unity 6公式eBookの知識
 
 - [eBookの主題・原典ページ・検証範囲](domain/rendering/urp/index.md)
-- [URP Assetと品質設定](domain/rendering/urp/overview-and-quality.md)
-- [Forward・Forward+・Deferred](domain/rendering/urp/rendering-paths.md)
-- [ライト・影・Rendering Layers](domain/rendering/urp/lighting-and-shadows.md)
-- [Light Probe / APV / Reflection Probe](domain/rendering/urp/probe-lighting.md)
-- [Custom HLSL Shaderの移植](domain/rendering/urp/custom-shaders.md)
-- [Render Graph](domain/rendering/urp/render-graph.md)
-- [Renderer Feature](domain/rendering/urp/renderer-features.md)
-- [Volume / Post-processing / Camera Stacking](domain/rendering/urp/post-processing-and-cameras.md)
-- [GPU Resident Drawer / GPU Occlusion](domain/rendering/urp/gpu-resident-drawer.md)
-- [PSO Trace / Warmup](domain/rendering/urp/pso-tracing-and-warmup.md)
-- [Shader Graph / VFX Graph / STP / HDR等の入口](domain/rendering/urp/visual-tools-and-upscaling.md)
-- [URP描画性能診断](domain/rendering/urp/urp-performance-profiling.md)
+- [URP Assetと品質設定](domain/rendering/urp/core/overview-and-quality.md)
+- [Forward・Forward+・Deferred](domain/rendering/urp/core/rendering-paths.md)
+- [ライト・影・Rendering Layers](domain/rendering/urp/lighting/lighting-and-shadows.md)
+- [Light Probe / APV / Reflection Probe](domain/rendering/urp/lighting/probe-lighting.md)
+- [Custom HLSL Shaderの移植](domain/rendering/urp/shaders/custom-shaders.md)
+- [Render Graph](domain/rendering/urp/pipeline/render-graph.md)
+- [Renderer Feature](domain/rendering/urp/pipeline/renderer-features.md)
+- [Volume / Post-processing / Camera Stacking](domain/rendering/urp/effects/post-processing-and-cameras.md)
+- [GPU Resident Drawer / GPU Occlusion](domain/rendering/urp/performance/gpu-resident-drawer.md)
+- [SRP Batcher：Draw Call削減との違い](domain/rendering/urp/performance/srp-batcher.md)
+- [PSO Trace / Warmup](domain/rendering/urp/shaders/pso-tracing-and-warmup.md)
+- [Shader Graph / VFX Graph / STP / HDR等の入口](domain/rendering/urp/effects/visual-tools-and-upscaling.md)
+- [URP描画性能診断](domain/rendering/urp/performance/urp-performance-profiling.md)
 
-### Rendering / SRP 共通
-
-- [SRP Batcher：Draw Call削減との違い](domain/rendering/srp/srp-batcher.md)
 
 その他の対象分類（記事未登録）：OOD / DOTS / Editor / Performance / Rendering（common・brp・hdrp） / Animation / Unity Version差分。
 

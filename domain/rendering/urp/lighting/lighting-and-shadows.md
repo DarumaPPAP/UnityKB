@@ -51,7 +51,7 @@ tested_editor_versions: []
 
 ## 関連
 
-[Probeライティング](probe-lighting.md) / [URP性能診断](urp-performance-profiling.md)
+[Probeライティング](probe-lighting.md) / [URP性能診断](../performance/urp-performance-profiling.md)
 
 ## 確認範囲
 

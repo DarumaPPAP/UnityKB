@@ -43,7 +43,7 @@ Release PlayerでCold Start、Scene初回表示、Shader Variant切替のフレ�
 
 ## 関連
 
-[カスタムシェーダー](custom-shaders.md) / [URP性能診断](urp-performance-profiling.md)
+[カスタムシェーダー](custom-shaders.md) / [URP性能診断](../performance/urp-performance-profiling.md)
 
 ## 確認範囲
 

@@ -54,7 +54,7 @@ Frame Debuggerで対象のLightMode/Material/Pass順、Render Graph Viewerでパ
 
 ## 関連
 
-[Render Graph](render-graph.md) / [カスタムシェーダー](custom-shaders.md) / [Post-processing](post-processing-and-cameras.md)
+[Render Graph](render-graph.md) / [カスタムシェーダー](../shaders/custom-shaders.md) / [Post-processing](../effects/post-processing-and-cameras.md)
 
 ## 確認範囲
 

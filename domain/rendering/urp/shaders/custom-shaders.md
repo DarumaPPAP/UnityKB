@@ -49,7 +49,7 @@ Material/Shader InspectorのSRP Batcher compatibility、PlayerビルドのVarian
 
 ## 関連
 
-[SRP Batcher](../srp/srp-batcher.md) / [レンダリングパス](rendering-paths.md)
+[SRP Batcher](../performance/srp-batcher.md) / [レンダリングパス](../core/rendering-paths.md)
 
 ## 確認範囲
 

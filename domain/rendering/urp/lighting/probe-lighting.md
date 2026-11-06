@@ -53,7 +53,7 @@ tested_editor_versions: []
 
 ## 関連
 
-[ライティングと影](lighting-and-shadows.md) / [GPU Resident Drawer](gpu-resident-drawer.md)
+[ライティングと影](lighting-and-shadows.md) / [GPU Resident Drawer](../performance/gpu-resident-drawer.md)
 
 ## 確認範囲
 

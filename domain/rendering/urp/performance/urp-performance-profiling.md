@@ -53,7 +53,7 @@ tested_editor_versions: []
 
 ## 関連
 
-[品質設定](overview-and-quality.md) / [Render Graph](render-graph.md) / [SRP Batcher](../srp/srp-batcher.md)
+[品質設定](../core/overview-and-quality.md) / [Render Graph](../pipeline/render-graph.md) / [SRP Batcher](srp-batcher.md)
 
 ## 確認範囲
 

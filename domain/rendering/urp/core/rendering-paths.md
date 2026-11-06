@@ -32,7 +32,7 @@ tested_editor_versions: []
 - Unity 6000.3ではForwardがURPのデフォルト経路。Forward+ではオブジェクト単位のライト上限はなく、**カメラ単位の可視ライト上限は残る**。
 - Forward+ではURP AssetのMain Light、Additional Lights、Additional Lights > Per Object Limitの一部設定を無視する。Forwardでの「Per Object Limit=4」をForward+に流用しない。
 - eBook p.35の表は列見出しに「Forward+」が重複する箇所があり、左端は本文の文脈からForwardを意図したものと判断できる。数値は版依存のため現行仕様を優先する。
-- GPU Resident DrawerはForward+を前提とする。詳しくは[GPU Resident Drawer](gpu-resident-drawer.md)。
+- GPU Resident DrawerはForward+を前提とする。詳しくは[GPU Resident Drawer](../performance/gpu-resident-drawer.md)。
 
 ## 失敗条件・代替案
 

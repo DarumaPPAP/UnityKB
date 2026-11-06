@@ -46,7 +46,7 @@ eBook p.156–157はRender Scale 0.25の比較画像を示すが、これは特�
 
 ## 関連
 
-[Renderer Feature](renderer-features.md) / [Post-processing](post-processing-and-cameras.md) / [URP性能診断](urp-performance-profiling.md)
+[Renderer Feature](../pipeline/renderer-features.md) / [Post-processing](post-processing-and-cameras.md) / [URP性能診断](../performance/urp-performance-profiling.md)
 
 ## 確認範囲
 

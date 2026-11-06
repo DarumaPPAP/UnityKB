@@ -22,6 +22,8 @@ tested_editor_versions: []
 
 ## 結論
 
+本ノートはURPでの利用と最適化を対象として`domain/rendering/urp/performance/`に配置する。SRP Batcherの仕組み自体はURP専用ではなく、HDRPなどのSRPでも利用可能。
+
 SRP Batcherの主要な利点は**描画前のCPUによるRender State/Material Property設定コストを削減すること**。Meshや複数Drawを自動的に1 Draw Callへ結合するGPU Instancing／Mesh Batchingと混同しない。
 
 ## 仕組み（Unity 6000.3公式）
@@ -50,7 +52,7 @@ Material InspectorのSRP Batcher Compatibility、Frame DebuggerのSRP Batch、Se
 
 ## 関連
 
-[URP性能診断](../urp/urp-performance-profiling.md) / [カスタムシェーダー](../urp/custom-shaders.md)
+[URP性能診断](urp-performance-profiling.md) / [カスタムシェーダー](../shaders/custom-shaders.md)
 
 ## 確認範囲
 
