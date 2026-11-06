@@ -11,6 +11,7 @@ sources:
   - "https://unity3d.jp/game/introduction-to-urp-advanced-creators-unity-6-jp/"
   - "https://docs.unity.com/en-us/engine/6000.3/manual/materials-and-shaders/shaders/shader-troubleshooting/shader-reduce-stalling/shader-prevent-stutter/shader-pso-trace-warming/shader-pso-introduction"
   - "https://docs.unity.com/en-us/engine/6000.3/manual/materials-and-shaders/shaders/shader-troubleshooting/shader-reduce-stalling/shader-prevent-stutter/shader-pso-trace-warming/shader-pso-example"
+  - "https://docs.unity.com/en-us/engine/6000.3/manual/materials-and-shaders/shaders/shader-troubleshooting/shader-reduce-stalling/shader-prevent-stutter/shader-pso-trace-warming/shader-pso-trace"
 tested_editor_versions: []
 ---
 
@@ -20,13 +21,13 @@ tested_editor_versions: []
 
 ## 結論・適用条件
 
-Shader Variantの初回使用時にはShaderコンパイルとGraphics Pipeline State Object（PSO）作成によりスタッターが生じ得る。**実際に使用するGraphics StateをPlayerでトレースし、ロード中などに事前準備する**のが基本方針。
+Shader Variantの初回使用時にはShaderコンパイルとGraphics Pipeline State Object（PSO）作成によりスタッターが生じ得る。**Development Buildで実際に使用するGraphics Stateをトレースし、通常のPlayer実行時にはロード中などに事前準備する**のが基本方針。
 
 Unity 6000.3公式では**GraphicsStateCollectionはExperimental APIであり、変更・削除され得る**と記載されている。長期運用を前提とした固定APIと見なさない。
 
 ## 仕組み
 
-1. ターゲットPlatform/Graphics APIで実際に発生したPSOをトレースし、GraphicsStateCollectionとして保存。
+1. ターゲットPlatform/Graphics APIの**Development Build**で実際に発生したPSOをトレースし、GraphicsStateCollectionとして保存。Unity 6000.3の公式資料では、PSOトレースはDevelopment Buildのみ対応し、Release Buildでは利用できない。
 2. 使用するSceneとQualityに対応するコレクションを用意。別GPU API、異なるQualityやShader Variantを混ぜて完全網羅と考えない。
 3. 起動/Loading中にWarmUp、またはWarmUpProgressivelyで分割して事前作成。
 4. PSO準備はCPU/GPU・メモリ・Buildサイズにコストがある。現場に現れないVariantまで過剰に含めない。

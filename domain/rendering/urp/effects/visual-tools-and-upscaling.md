@@ -11,6 +11,8 @@ sources:
   - "https://unity3d.jp/game/introduction-to-urp-advanced-creators-unity-6-jp/"
   - "https://docs.unity.com/en-us/engine/6000.3/manual/whats-new/unity6"
   - "https://docs.unity.com/en-us/engine/6000.3/manual/render-pipelines/universal-render-pipeline/urp-reference/universalrp-asset"
+  - "https://docs.unity.com/en-us/engine/6000.3/manual/cameras/urp/change-resolution-scale-urp/stp-upscaler"
+  - "https://docs.unity.com/en-us/engine/6000.3/manual/cameras/urp/change-resolution-scale-urp/stp-enable"
 tested_editor_versions: []
 ---
 
@@ -36,6 +38,13 @@ eBookでは、技術実装以外のアーティスト向けツールと描画表
 ## STPの原典と注意
 
 eBook p.156–157はRender Scale 0.25の比較画像を示すが、これは特定シーンの画質比較であり全機種の「品質・性能優位性」を意味しない。時空間手法ではTemporal Historyに由来するゴースト等のアーティファクトも評価する。
+
+## STPの対応条件（Unity 6000.3公式）
+
+- STPはCompute Shaderを使用し、**Shader Model 5.0**が必要。OpenGL ESには対応しない。
+- Spatial-Temporal処理にはTAAの前処理が必要で、未選択でもSTPが有効なときは暗黙に有効化される。
+- URPでは**Dynamic Resolutionと併用できず**、Render Scaleと組み合わせる。
+- Render Scaleが1.0でもSTPは有効で、TAAを適用する。Render Scaleだけで有効・無効を判断しない。
 
 ## 実務への落とし込み
 

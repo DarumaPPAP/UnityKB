@@ -11,6 +11,7 @@ sources:
   - "https://unity3d.jp/game/introduction-to-urp-advanced-creators-unity-6-jp/"
   - "https://docs.unity.com/en-us/engine/6000.3/manual/analysis/graphics-performance-profiling/in-urp/reduce-draw-calls-urp/reduce-rendering-work-on-cpu/gpu-resident-drawer"
   - "https://docs.unity.com/en-us/engine/6000.3/manual/analysis/graphics-performance-profiling/reduce-draw-calls/optimizing-draw-calls-choose-method"
+  - "https://docs.unity.com/en-us/engine/6000.3/manual/render-pipelines/choose-a-render-pipeline/feature-comparison"
 tested_editor_versions: []
 ---
 
@@ -24,11 +25,15 @@ GPU Resident DrawerはMeshRendererのGPU InstancingをBatchRendererGroup（BRG�
 
 ## 必須条件（Unity 6000.3公式）
 
-- Forward+のRendererを使用する。
+- 公式の**有効化手順**ではForward+のRendererを指定する。
 - SRP Batcherを有効化する。
 - BatchRendererGroup VariantsをKeep Allにする。
 - GPU Resident Drawerは対応Graphics APIとCompute Shader対応が必要。OpenGL ESは例外とされる。
 - 対象はMeshRenderer。非対応オブジェクトは別経路で描画される。
+
+## 公式資料間の表記差（Deferred+）
+
+Unity 6000.3の**GPU Resident Drawer個別有効化手順**ではForward+が必須と記載される一方、同Versionの**Render Pipeline Feature Comparison**ではForward+とDeferred+を対応経路として掲載している。資料間に差があるため、Deferred+でのGPU Resident Drawer利用をこのノートでは確証済みとしない。対象Editor/Graphics API/実機で有効化・Hybrid Batch Group・CPU Renderingを確認すること。
 
 ## GPU Occlusion Cullingとの関係
 
