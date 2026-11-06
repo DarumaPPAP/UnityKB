@@ -81,8 +81,13 @@ D:\Knowledge\UnityKB\
 │   ├── rendering/
 │   │   ├── common/               # Graphics・GPU・Shaderの共通理論
 │   │   ├── brp/                  # Built-in Render Pipeline固有
-│   │   ├── srp/                  # Scriptable Render Pipelineの共通部分
 │   │   ├── urp/                  # Universal Render Pipeline固有
+│   │   │   ├── core/             # 基本設定・レンダリング経路
+│   │   │   ├── lighting/         # 光源・影・Light Probe・APV
+│   │   │   ├── shaders/          # HLSL・Shader・PSO
+│   │   │   ├── pipeline/         # Render Graph・Renderer Feature
+│   │   │   ├── effects/          # Camera・Volume・Post-processing・VFX
+│   │   │   └── performance/      # SRP Batcher・GPU Resident Drawer・性能診断
 │   │   └── hdrp/                 # High Definition Render Pipeline固有
 │   └── animation/                # Animator / Skinning / VAT等
 │
@@ -129,13 +134,13 @@ D:\Knowledge\UnityKB\
 - `domain/ood/` は設計原理・適用条件・アンチパターン等の**説明**。`development/` は個人開発で**採用したルール**。同じ原理を別ファイルで長文複製しない。
 - `domain/dots/` はECS/Jobs/Burst特有の仕組み。特定のURP GPU描画最適化なら主題に応じて `rendering/urp/` を正本にし、DOTS側からリンクする。
 - `domain/performance/` は計測・診断・Profilerなど**分野横断**の方法。VATの実測は `animation/`、SRP Batcherの検証は `rendering/` に置ける。
-- `domain/rendering/common/` はPipelineに依存しないGraphics理論。`srp/` はSRP共通契約。`urp/` と `hdrp/` は各パイプライン固有の仕組み。`brp/` はBuilt-in RP固有。
+- `domain/rendering/common/` はGraphicsおよびSRPに共通する理論。`urp/` と `hdrp/` は各パイプラインでの使い方・制約を整理する。SRP BatcherはURPでの利用を主題として `urp/performance/` に置き、他SRPへの適用条件は記事本文に記す。`brp/` はBuilt-in RP固有。
 - `external-pipeline/` は最初は一つのフォルダで開始。Blender/DCCとMCP/APIが増えて、明確な管理負担が出てから`content/`と`integrations/`等に分ける。
 - `editor/` は重複させず一つのみ。
 
 ### 2.4 階層・命名・リンク
 
-- 深さ：通常 `domain/rendering/urp/filename.md` 程度まで。必要性がなければさらに階層化しない。
+- 深さ：原則浅くする。ただしURPの知識は検索性を考慮し `domain/rendering/urp/<genre>/filename.md` のジャンル別構成を採用する（`core` / `lighting` / `shaders` / `pipeline` / `effects` / `performance`）。不要な下位階層は作らない。
 - ファイル名：英語 `kebab-case.md` を例外なく適用する（例：`unity-spec.md`、`folder-rules.md`）。大文字の固定名として許容するのは `README.md` と `AGENTS.md` のみ。`home.md`、`topics.md` は小文字。Titleには日本語が使える。
 - フォルダ名：`kebab-case`。Unity Version系統のフォルダ（`6000.3` 等）のみ例外。
 - YAML Propertiesのキー名はファイル名ではないため `snake_case`（`release_line` 等）とする。
