@@ -4,7 +4,7 @@ document_version: "1.2.0"
 type: standard
 status: reviewed
 created: 2026-11-05
-updated: 2026-11-05
+updated: 2026-11-06
 project_root: "D:\\Knowledge\\UnityKB"
 tags:
   - unitykb
@@ -77,7 +77,8 @@ D:\Knowledge\UnityKB\
 │   ├── ood/                      # OOD / 設計理論・判断原理
 │   ├── dots/                     # ECS / Jobs / Burst
 │   ├── editor/                   # Editor拡張・Editor API
-│   ├── performance/              # 横断的な計測・Profiler・診断方法
+│   ├── performance/              # 横断的な性能知識（予算管理・監査等）
+│   │   └── profiler/             # Profiler・CPU/GPU/Memory計測・解析手法
 │   ├── rendering/
 │   │   ├── common/               # Graphics・GPU・Shaderの共通理論
 │   │   ├── brp/                  # Built-in Render Pipeline固有
@@ -133,7 +134,7 @@ D:\Knowledge\UnityKB\
 
 - `domain/ood/` は設計原理・適用条件・アンチパターン等の**説明**。`development/` は個人開発で**採用したルール**。同じ原理を別ファイルで長文複製しない。
 - `domain/dots/` はECS/Jobs/Burst特有の仕組み。特定のURP GPU描画最適化なら主題に応じて `rendering/urp/` を正本にし、DOTS側からリンクする。
-- `domain/performance/` は計測・診断・Profilerなど**分野横断**の方法。VATの実測は `animation/`、SRP Batcherの検証は `rendering/` に置ける。
+- `domain/performance/` はパイプライン横断の性能予算・熱設計・静的診断を扱う。Profiler・CPU/GPU/Memory計測・解析ワークフローの正本は `domain/performance/profiler/` に置く。VATの実測は `animation/`、SRP Batcherの検証は `rendering/` に置ける。
 - `domain/rendering/common/` はGraphicsおよびSRPに共通する理論。`urp/` と `hdrp/` は各パイプラインでの使い方・制約を整理する。SRP BatcherはURPでの利用を主題として `urp/performance/` に置き、他SRPへの適用条件は記事本文に記す。`brp/` はBuilt-in RP固有。
 - `external-pipeline/` は最初は一つのフォルダで開始。Blender/DCCとMCP/APIが増えて、明確な管理負担が出てから`content/`と`integrations/`等に分ける。
 - `editor/` は重複させず一つのみ。
