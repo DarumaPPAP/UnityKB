@@ -1,0 +1,54 @@
+---
+title: "Unity 6 URP eBookドメイン知識ガイド"
+type: reference
+status: reviewed
+unity_versions:
+  - "6000.3"
+render_pipelines:
+  - urp
+source_checked: 2026-11-06
+sources:
+  - "https://unity3d.jp/game/introduction-to-urp-advanced-creators-unity-6-jp/"
+  - "https://docs.unity.com/en-us/engine/6000.3/manual/render-pipelines/universal-render-pipeline/customizing-urp/render-graph"
+tested_editor_versions: []
+---
+
+# Unity 6 URP eBook ドメイン知識ガイド
+
+原典はUnity Technologies（2024）『上級 Unity クリエイター向けユニバーサルレンダーパイプライン（URP）入門 — Unity 6版』。アップロードされた189ページのPDFを対象に章単位で読み、**2026-11-06時点のUnity 6000.3公式資料と照合した知識**を整理した。PDFそのものはリポジトリへ複製しない。
+
+## 対象ノートと原典の位置
+
+| eBook PDF頁 | 主題 | ノート |
+| --- | --- | --- |
+| 13–30 | URP Asset / Renderer Data / Built-in移行 / 品質 | [品質・初期設定](overview-and-quality.md) |
+| 31–32, 168–170 | GPU Resident Drawer / GPU Occlusion | [GPU Resident Drawer](gpu-resident-drawer.md) |
+| 33–36, 185–187 | Forward / Forward+ / Deferred | [レンダリング経路](rendering-paths.md) |
+| 36–57, 82–91 | ライト / 影 / Rendering Layers / SSAO / Decal | [ライティングと影](lighting-and-shadows.md) |
+| 58–81 | Light Probes / APV / Reflection Probes | [Probeライティング](probe-lighting.md) |
+| 93–104 | URP HLSL / Custom Shader / Shadow | [カスタムシェーダー](custom-shaders.md) |
+| 105–121 | Pipeline Callback / Render Graph / Feature | [Render Graph](render-graph.md)・[Renderer Feature](renderer-features.md) |
+| 122–137 | Volume / Camera Stacking / RenderRequest | [Post-processingとCamera](post-processing-and-cameras.md) |
+| 138–159 | Shader Graph / VFX Graph / 2D / STP / HDR | [ビジュアル機能](visual-tools-and-upscaling.md) |
+| 159–162 | GraphicsStateCollectionとPSO | [PSOトレース](pso-tracing-and-warmup.md) |
+| 163–173, 185–187 | CPU/GPU Profiling / Optimization | [URP性能診断](urp-performance-profiling.md) |
+| 12, 170–171 | SRP Batcher | [SRP共通記事](../srp/srp-batcher.md) |
+
+## 原典と現行仕様を混同しない
+
+- 原典は**2024年のUnity 6版**であり、6000.3の最新仕様書ではない。EditorのUI名・APIのExperimental状態・サポートGraphics APIの差分を確認する。
+- eBook p.35の表に「Forward+」の列名重複があるため、数値・上限を引用するときは現行公式資料を優先する。
+- SRP BatcherはDraw Call削減というより、**CPU側のRender State更新の抑制**を本質とする。
+- eBook p.31のバッチ数3569→506は**特定のサンプル**。汎用的な改善率の根拠には使用しない。
+- eBook p.162のPSO対象Graphics API記述はUnity 6000.3のフォールバック仕様を反映していない。最新版のGraphicsStateCollectionはExperimental扱い。
+- eBook掲載のShader/Renderer Featureコードは「読解例」。Unity 6000.3プロジェクトでのCompile/Device検証は**まだ行っていない**。
+
+## 今回の範囲と未実施
+
+- 全章の主題を案内するが、**189ページの全手順・全表・全サンプルを逐語的に再実装したものではない**。著作物をコピーせず実装に使える意思決定と診断方法に再構成。
+- VFX Graph、2D Renderer、STP、HDR Displayの個別APIやPlatform互換性の完全調査は未着手。必要になったテーマから正本を分離して追加。
+- Editorでの実装・Player Build・実機計測は未実施。技術記事のstatus: reviewedを測定完了と読み替えない。
+
+## 維持方法
+
+Version固有の変更が公式Release Notesで確定した場合のみdomain/version/<release-line>/に差分を作る。一般的な仕組みはこのdomain/rendering/urp/に維持し、他分野へ本文を複製しない。
