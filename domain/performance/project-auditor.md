@@ -39,7 +39,7 @@ eBook p.79–80はDomain Reloadを無効化する前に静的フィールドや�
 
 ## 関連
 
-[プロファイリングワークフロー](profiling-workflow.md) / [メモリ分析](memory-profiler.md)
+[プロファイリングワークフロー](profiler/profiling-workflow.md) / [メモリ分析](profiler/memory-profiler.md)
 
 
 ## 検証状態

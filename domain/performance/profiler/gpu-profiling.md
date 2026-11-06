@@ -45,7 +45,7 @@ eBook p.34–35はモバイルのVulkanキャプチャやFloat精度、分岐、
 
 ## 関連
 
-[描画デバッグツール](render-debugging-tools.md) / [URP固有の診断](../rendering/urp/performance/urp-performance-profiling.md)
+[描画デバッグツール](render-debugging-tools.md) / [URP固有の診断](../../rendering/urp/performance/urp-performance-profiling.md)
 
 
 ## 検証状態

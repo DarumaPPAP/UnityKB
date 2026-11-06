@@ -43,7 +43,7 @@ eBookのp.75はOcclusion、Batching等を選択肢に挙げるが、Occlusion計
 
 ## 関連
 
-[GPU解析](gpu-profiling.md) / [URPの描画診断](../rendering/urp/performance/urp-performance-profiling.md)
+[GPU解析](gpu-profiling.md) / [URPの描画診断](../../rendering/urp/performance/urp-performance-profiling.md)
 
 
 ## 検証状態

@@ -22,21 +22,21 @@
 
 その他の対象分類（記事未登録）：OOD / DOTS / Editor / Rendering（common・brp・hdrp） / Animation / Unity Version差分。
 
-### Performance / Profiling — Unity 6公式eBookの知識
+### Performance / Profiler — Unity 6公式eBookの知識
 
-- [プロファイリング全体の索引](domain/performance/index.md)
-- [フレーム予算とCPU/GPU律速](domain/performance/frame-budget-and-bottleneck.md)
-- [測定ワークフローとBaseline](domain/performance/profiling-workflow.md)
-- [Main・Render・Worker Thread](domain/performance/cpu-thread-diagnostics.md)
-- [GPUの負荷診断](domain/performance/gpu-profiling.md)
+- [プロファイリング全体の索引](domain/performance/profiler/index.md)
+- [フレーム予算とCPU/GPU律速](domain/performance/profiler/frame-budget-and-bottleneck.md)
+- [測定ワークフローとBaseline](domain/performance/profiler/profiling-workflow.md)
+- [Main・Render・Worker Thread](domain/performance/profiler/cpu-thread-diagnostics.md)
+- [GPUの負荷診断](domain/performance/profiler/gpu-profiling.md)
 - [デバイス予算・熱](domain/performance/device-budgets-and-thermal.md)
-- [Memory ProfilerとSnapshot](domain/performance/memory-profiler.md)
-- [GC・Managed Allocation](domain/performance/managed-allocations-and-gc.md)
-- [ProfilerMarker・Deep Profiling](domain/performance/markers-and-deep-profiling.md)
-- [Profile Analyzer比較](domain/performance/profile-analyzer.md)
-- [Frame Debugger等の描画診断](domain/performance/render-debugging-tools.md)
+- [Memory ProfilerとSnapshot](domain/performance/profiler/memory-profiler.md)
+- [GC・Managed Allocation](domain/performance/profiler/managed-allocations-and-gc.md)
+- [ProfilerMarker・Deep Profiling](domain/performance/profiler/markers-and-deep-profiling.md)
+- [Profile Analyzer比較](domain/performance/profiler/profile-analyzer.md)
+- [Frame Debugger等の描画診断](domain/performance/profiler/render-debugging-tools.md)
 - [Project Auditor](domain/performance/project-auditor.md)
-- [ProfilerRecorder・Performance Testing](domain/performance/profiling-automation.md)
+- [ProfilerRecorder・Performance Testing](domain/performance/profiler/profiling-automation.md)
 
 ## 開発規約（全文をローカル配置・採用レビュー待ち）
 

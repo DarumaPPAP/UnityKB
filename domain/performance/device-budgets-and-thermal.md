@@ -44,7 +44,7 @@ tested_editor_versions: []
 
 ## 関連
 
-[Memory Profiler](memory-profiler.md) / [測定フロー](profiling-workflow.md)
+[Memory Profiler](profiler/memory-profiler.md) / [測定フロー](profiler/profiling-workflow.md)
 
 
 ## 検証状態

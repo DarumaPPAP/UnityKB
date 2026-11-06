@@ -50,7 +50,7 @@ Snapshot取得そのものがメモリ・時間にオーバーヘッドを加え
 
 ## 関連
 
-[GCとAllocation](managed-allocations-and-gc.md) / [ハードウェア予算](device-budgets-and-thermal.md)
+[GCとAllocation](managed-allocations-and-gc.md) / [ハードウェア予算](../device-budgets-and-thermal.md)
 
 
 ## 検証状態
