@@ -1,17 +1,17 @@
 ---
 title: "UnityKB システム仕様"
-document_version: "1.2.0"
+document_version: "1.2.1"
 type: standard
 status: reviewed
 created: 2026-11-05
-updated: 2026-11-07
+updated: 2026-11-08
 project_root: "D:\\Knowledge\\UnityKB"
 tags:
   - unitykb
   - specification
 ---
 
-# UnityKB システム仕様 v1.2
+# UnityKB システム仕様 v1.2.1
 
 UnityKBの構造・分類・運用の規範。決定の経緯は [ADR 0001](decisions/0001-initial-structure.md)、導入手順と受け入れ確認は [rollout-plan](rollout-plan.md) を参照する。仕様の本文には継続的に有効なルールを記し、特定日付のリリース状況・一次資料は履歴および参考資料として分離する。
 
@@ -176,7 +176,7 @@ domain/version/
 
 **分類は `major.minor`（Unityのリリース系統）で行う。** `6000.3.12f1` のような個別Patch/Revision単位のフォルダは通常作らない。記事のPropertiesと本文には、関連する**正確なEditorバージョン**を記す。
 
-Unity公式ではVersionごとにマニュアルとAPIの内容が更新されるため、公式資料のVersionも確認する。`current`だけのURLを恒久的なバージョン証拠と見なさず、可能な限りVersion固定URL・Release Notes・確認日を記録する。
+Unity公式ではVersionごとにマニュアルとAPIの内容が更新されるため、公式資料のVersionも確認する。`current`だけのURLを恒久的なバージョン証拠と見なさず、可能な限りVersion固定URL・Release Notes・確認日を記録する。**URLに含まれるVersionは出典の再現性のためであり、汎用知識の適用Versionではない。**
 
 Alpha/Beta段階の系統（`7000.0` など）の内容は正式版に引き継がれる保証を置かず、`release_stage` に段階を記録する。Version識別子は公式ドキュメントやダウンロードアーカイブに実在するIDだけを使い、仮のVersion名を作らない。各系統の現在の段階は確認日付きで記録する（起草時点の状況は [ADR 0001](decisions/0001-initial-structure.md)）。根拠は第13章を参照。
 
@@ -249,7 +249,7 @@ sources: []
 
 **採用理由**：Unityのリリース系統をそのまま使うため、日々のRelease Notes閲覧・Versionの差分検索に直結する。`6000.3.12f1`等で細分化するより探索が単純。
 
-**不利益**：Version以外の分類と二重軸になりうる。これを防ぐため「Versionに固有の差分」だけをVersionフォルダへ置き、Domain記事の検証対象Versionはメタデータで管理する。`version/`をUnityマニュアルの全量コピーにしない。
+**不利益**：Version以外の分類と二重軸になりうる。これを防ぐため「Versionに固有の差分」だけをVersionフォルダへ置き、汎用Domain記事には適用Versionを設定せず、実測・動作確認したEditor版だけ`tested_editor_versions`に記録する。`version/`をUnityマニュアルの全量コピーにしない。
 
 **将来の代替**：各Versionのノートがごく少ない場合は `domain/version/6000.3-changes.md` の単一ファイル構成へ平坦化できる。
 
@@ -269,7 +269,6 @@ sources: []
 | `title` | 全ノート（推奨） | 文字列 | 表示タイトル |
 | `type` | 技術ノート | `reference`, `explanation`, `howto`, `tutorial`, `experiment`, `decision`, `standard`, `release_note`, `known_issue`, `migration` | 文書種別 |
 | `status` | 技術ノート | `draft`, `reviewed`, `stale`, `superseded` | 文書の編集状態（実機検証を意味しない） |
-| `unity_versions` | Version依存の `domain/`（`version/` 以外）・`development/` のノート | 文字列のList（例：`["6000.3"]`） | 根拠を確認したRelease系統 |
 | `release_line` | `domain/version/` 配下のみ | 文字列1つ（例：`"6000.3"`） | 対象Release系統。親フォルダ名と一致 |
 | `release_stage` | 同上 | `alpha / beta / release / unknown` | 確認時点の段階 |
 | `introduced_in` / `fixed_in` | `known_issue`・`release_note` で根拠がある場合 | 完全なEditor Version（例：`"6000.7.0b1"`） | 導入・修正されたVersion |
@@ -290,7 +289,7 @@ sources: []
 追加ルール：
 
 - Release系統とEditor Versionは**常にダブルクォートで囲んだ文字列**とする。クォートなしの `6000.0` はYAMLで数値 `6000` になるため、S5・S6（第11章）で検出する。
-- Versionノート（`domain/version/` 配下）は `release_line` のみを使い、`unity_versions` は使わない。
+- **`unity_versions`は使用しない。** 出典の対象Versionや参照したマニュアル版を汎用ノートの適用Versionに転用しない。Versionノート（`domain/version/` 配下）は `release_line` を使う。
 - Versionノートは `type` に `release_note` / `known_issue` / `migration` のいずれかを使う。
 
 一般Domainノート例：
@@ -300,7 +299,6 @@ sources: []
 title: "SRP Batcherの仕組み"
 type: explanation
 status: draft
-unity_versions: []
 render_pipelines:
   - urp
 source_checked:
@@ -372,7 +370,7 @@ flowchart LR
 1. 疑問・URL・メモは必要なら`inbox/`へ。
 2. 主題を一つに絞り、分類判断（2.2）に従い正本を配置。
 3. 情報源の種類（公式、実装ソース、実験、個人見解等）を分ける。
-4. 根拠がVersion依存ならVersion固定の参照と適用条件を記録。
+4. 特定Unity Releaseによる変更・不具合のみ`domain/version/`に分離する。バージョン付き公式資料のURLは追跡のため保持するが、汎用ノートの適用Versionとはみなさない。
 5. 既存ノートと重複する場合は既存ノートを追記・修正。新規ファイル乱立を避ける。
 6. 内容の実測・検証状態に応じて本文・Propertiesを更新。
 7. 関連ノートと`topics.md`等の索引を必要に応じて更新。

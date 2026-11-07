@@ -2,8 +2,6 @@
 title: "Structural Change・Enableable・Chunk断片化の最適化"
 type: howto
 status: reviewed
-unity_versions:
-  - "6000.3"
 source_checked: 2026-11-07
 sources:
   - "https://unity3d.jp/game/game-ebooks/unity-dots/"
@@ -14,7 +12,7 @@ tested_editor_versions: []
 
 # Structural Change・Enableable・Chunk断片化の最適化
 
-> 原典：Unity Technologies『Unity の上級開発者向け Data-Oriented Technology Stack (DOTS)』（2024年発行・**Unity 2022 LTS版**）、PDF p.16–18（基本原理）、Entities 1.5で補足。Unity 6000.3 / Entities 1.5の下記公式資料を2026-11-07に照合。
+> 原典：Unity Technologies『Unity の上級開発者向け Data-Oriented Technology Stack (DOTS)』（2024年発行・**Unity 2022 LTS版**）、PDF p.16–18（基本原理）、Entities 1.5で補足。Unity公式資料（Entities 1.5を含む）を2026-11-07に照合。
 
 ## 原典と新資料の境界
 

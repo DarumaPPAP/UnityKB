@@ -2,8 +2,6 @@
 title: "公式DOTSサンプルと作品事例の読み方"
 type: reference
 status: reviewed
-unity_versions:
-  - "6000.3"
 source_checked: 2026-11-07
 sources:
   - "https://unity3d.jp/game/game-ebooks/unity-dots/"
@@ -13,11 +11,11 @@ tested_editor_versions: []
 
 # 公式DOTSサンプルと作品事例の読み方
 
-> 原典：Unity Technologies『Unity の上級開発者向け Data-Oriented Technology Stack (DOTS)』（2024年発行・**Unity 2022 LTS版**）、PDF p.22–24, 31–36。2026-11-07にUnity 6000.3関連資料・Entities 1.5の公式条件を別途確認。
+> 原典：Unity Technologies『Unity の上級開発者向け Data-Oriented Technology Stack (DOTS)』（2024年発行・**Unity 2022 LTS版**）、PDF p.22–24, 31–36。2026-11-07にUnity公式資料・Entities 1.5の公式条件を別途確認。
 
 ## 目的
 
-本書の作例は「DOTSの実利用が存在した」ことの証拠にはなるが、**特定の実装・FPS改善量・現行Unity 6.3での互換性を保証するものではない**。原典は2024年時点の説明であり、公開製品の内部実装の全容を推測しない。
+本書の作例は「DOTSの実利用が存在した」ことの証拠にはなるが、**特定の実装・FPS改善量・他のUnity・Package構成での互換性を保証するものではない**。原典は2024年時点の説明であり、公開製品の内部実装の全容を推測しない。
 
 ## 公式サンプル（eBook p.22–24, 36）
 
@@ -32,7 +30,7 @@ tested_editor_versions: []
 
 Repository： https://github.com/Unity-Technologies/EntityComponentSystemSamples
 
-**注意**：RepoのDefault Branchは継続更新され、eBookのUnity 2022 LTS版と一致するとは限らない。SamplesのVersion/Package manifest/READMEを必ず確認してからUnity 6000.3へ持ち込む。
+**注意**：RepoのDefault Branchは継続更新され、eBookのUnity 2022 LTS版と一致するとは限らない。SamplesのVersion/Package manifest/READMEを必ず確認してから異なるUnity・Package構成へ持ち込む。
 
 ## eBookに紹介された商用作品（p.32–35）
 

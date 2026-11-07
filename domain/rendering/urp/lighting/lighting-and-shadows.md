@@ -2,8 +2,6 @@
 title: "URPのライティング・シャドウ・レンダリングレイヤー"
 type: explanation
 status: reviewed
-unity_versions:
-  - "6000.3"
 render_pipelines:
   - urp
 source_checked: 2026-11-06
@@ -16,7 +14,7 @@ tested_editor_versions: []
 
 # URPのライティング・シャドウ・レンダリングレイヤー
 
-> 原典: Unity Technologies『上級 Unity クリエイター向け URP 入門 — Unity 6 版』（2024年）、PDF p.36–57, 82–91。Unity 6000.3 公式文書を2026-11-06に照合。書籍の実験値・画面名は発行時点のもの。
+> 原典: Unity Technologies『上級 Unity クリエイター向け URP 入門 — Unity 6 版』（2024年）、PDF p.36–57, 82–91。参照時点のUnity公式文書を2026-11-06に照合。書籍の実験値・画面名は発行時点のもの。
 
 ## 結論
 
@@ -43,7 +41,7 @@ tested_editor_versions: []
 - 高解像度Shadow Mapが常に良いわけではない。Soft Shadowsは視覚品質とGPUコスト双方に影響する。
 - SSAOは幾何の接触感を補助する画面空間の近似で、ベイクGIの代替ではない。
 - Decal Projectorは投影のため追加の描画・深度処理が必要になり得る。Renderer Featureの有無を確認。
-- 2024年eBookのUI名・ライト数はUnity 6000.3で変更されている可能性がある。現行Assetで再確認する。
+- 2024年eBookのUI名・ライト数は利用するUnity/URP版と異なる可能性がある。現行Assetで再確認する。
 
 ## 検証
 

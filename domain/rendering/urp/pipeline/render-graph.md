@@ -2,8 +2,6 @@
 title: "URP Render Graphのリソース契約とパス設計"
 type: explanation
 status: reviewed
-unity_versions:
-  - "6000.3"
 render_pipelines:
   - urp
 source_checked: 2026-11-06
@@ -18,11 +16,11 @@ tested_editor_versions: []
 
 # URP Render Graphのリソース契約とパス設計
 
-> 原典: Unity Technologies『上級 Unity クリエイター向け URP 入門 — Unity 6 版』（2024年）、PDF p.109–120。Unity 6000.3 公式文書を2026-11-06に照合。書籍の実験値・画面名は発行時点のもの。
+> 原典: Unity Technologies『上級 Unity クリエイター向け URP 入門 — Unity 6 版』（2024年）、PDF p.109–120。参照時点のUnity公式文書を2026-11-06に照合。書籍の実験値・画面名は発行時点のもの。
 
 ## 結論
 
-Render Graphは単なるCommandBufferの置き換えではない。**各パスのRead/Write・Attachment・寿命を宣言することで、不要パスのカリング、リソース再利用、パスマージを可能にする仕組み**。Unity 6.3ではRecordRenderGraphで宣言し、Execute関数内で描画コマンドを記録する。
+Render Graphは単なるCommandBufferの置き換えではない。**各パスのRead/Write・Attachment・寿命を宣言することで、不要パスのカリング、リソース再利用、パスマージを可能にする仕組み**。Render Graph対応経路では`RecordRenderGraph`でリソースとパスを宣言し、実行コールバック内で描画コマンドを記録する。
 
 ## データの流れ
 
@@ -32,7 +30,7 @@ Render Graphは単なるCommandBufferの置き換えではない。**各パス�
 
 TextureHandleは**現在のGraph/Frameに限って有効**。フィールドに保持して次フレームへ使い回さない。
 
-## APIの役割（Unity 6000.3確認）
+## APIの役割
 
 | 要素 | 役割 |
 | --- | --- |
@@ -48,7 +46,7 @@ TextureHandleは**現在のGraph/Frameに限って有効**。フィールドに�
 - 同一テクスチャを同時にRead/Writeしようとしない。必要なら中間RTまたは適切なAPI・Pass分割を使用。
 - Output未使用のPassは最適化で削除され得る。**AllowPassCulling(false)を常用して隠さない**。
 - 注入タイミングでDepth/Normalsなどが存在する保証はない。ConfigureInput等とFrame Resourceを照合する。
-- 無条件のColor→Intermediate→Color Blitは帯域幅増となり得る。6.3のドキュメントはFrame Dataの参照先を出力へ更新して**Blit-backを省く**方法も示す。
+- 無条件のColor→Intermediate→Color Blitは帯域幅増となり得る。参照した公式ドキュメントはFrame Dataの参照先を出力へ更新して**Blit-backを省く**方法も示す。
 - Unsafe Passは使えるが、通常の依存解析・パスマージ最適化を妨げ得るため限定する。
 
 ## 具体的な検証

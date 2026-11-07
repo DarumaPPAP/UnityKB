@@ -2,8 +2,6 @@
 title: "URP Volume・Post-processing・Camera Stacking"
 type: explanation
 status: reviewed
-unity_versions:
-  - "6000.3"
 render_pipelines:
   - urp
 source_checked: 2026-11-06
@@ -16,7 +14,7 @@ tested_editor_versions: []
 
 # URP Volume・Post-processing・Camera Stacking
 
-> 原典: Unity Technologies『上級 Unity クリエイター向け URP 入門 — Unity 6 版』（2024年）、PDF p.122–137。Unity 6000.3 公式文書を2026-11-06に照合。書籍の実験値・画面名は発行時点のもの。
+> 原典: Unity Technologies『上級 Unity クリエイター向け URP 入門 — Unity 6 版』（2024年）、PDF p.122–137。参照時点のUnity公式文書を2026-11-06に照合。書籍の実験値・画面名は発行時点のもの。
 
 ## 結論
 
@@ -32,7 +30,7 @@ URPの画面効果はVolume（Global/Local）、Camera設定、Renderer Feature�
 ## Camera Stacking
 
 - Base Cameraが描画先を持ち、Overlay CameraはBaseの結果へ重ねる。
-- Unity 6000.3ではOverlay CameraとCamera StackingはUniversal Renderer用。Overlay単体では描画されない。
+- 参照したURP公式マニュアルではOverlay CameraとCamera StackingはUniversal Renderer用。Overlay単体では描画されない。
 - Overlay Cameraの一部パラメータはBase/Stackで決まる。Camera固有のPost-processingが**そのCameraだけに閉じない**場合がある。
 - 複数CameraがあるだけでCulling・Render Loop・RT・Post-processが追加される可能性がある。
 

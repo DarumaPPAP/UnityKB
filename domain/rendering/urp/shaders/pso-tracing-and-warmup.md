@@ -2,8 +2,6 @@
 title: "PSOトレースとGraphicsStateCollectionのウォームアップ"
 type: explanation
 status: reviewed
-unity_versions:
-  - "6000.3"
 render_pipelines:
   - urp
 source_checked: 2026-11-06
@@ -17,17 +15,17 @@ tested_editor_versions: []
 
 # PSOトレースとGraphicsStateCollectionのウォームアップ
 
-> 原典: Unity Technologies『上級 Unity クリエイター向け URP 入門 — Unity 6 版』（2024年）、PDF p.159–162。Unity 6000.3 公式文書を2026-11-06に照合。書籍の実験値・画面名は発行時点のもの。
+> 原典: Unity Technologies『上級 Unity クリエイター向け URP 入門 — Unity 6 版』（2024年）、PDF p.159–162。参照時点のUnity公式文書を2026-11-06に照合。書籍の実験値・画面名は発行時点のもの。
 
 ## 結論・適用条件
 
 Shader Variantの初回使用時にはShaderコンパイルとGraphics Pipeline State Object（PSO）作成によりスタッターが生じ得る。**Development Buildで実際に使用するGraphics Stateをトレースし、通常のPlayer実行時にはロード中などに事前準備する**のが基本方針。
 
-Unity 6000.3公式では**GraphicsStateCollectionはExperimental APIであり、変更・削除され得る**と記載されている。長期運用を前提とした固定APIと見なさない。
+参照したUnity公式マニュアルでは**GraphicsStateCollectionはExperimental APIであり、変更・削除され得る**と記載されている。長期運用を前提とした固定APIと見なさない。
 
 ## 仕組み
 
-1. ターゲットPlatform/Graphics APIの**Development Build**で実際に発生したPSOをトレースし、GraphicsStateCollectionとして保存。Unity 6000.3の公式資料では、PSOトレースはDevelopment Buildのみ対応し、Release Buildでは利用できない。
+1. ターゲットPlatform/Graphics APIの**Development Build**で実際に発生したPSOをトレースし、GraphicsStateCollectionとして保存。参照した公式資料では、PSOトレースはDevelopment Buildのみ対応し、Release Buildでは利用できない。
 2. 使用するSceneとQualityに対応するコレクションを用意。別GPU API、異なるQualityやShader Variantを混ぜて完全網羅と考えない。
 3. 起動/Loading中にWarmUp、またはWarmUpProgressivelyで分割して事前作成。
 4. PSO準備はCPU/GPU・メモリ・Buildサイズにコストがある。現場に現れないVariantまで過剰に含めない。
@@ -35,8 +33,8 @@ Unity 6000.3公式では**GraphicsStateCollectionはExperimental APIであり、
 ## 2024年eBookとの差分
 
 - eBook p.162はPSOの主要対象をMetal / Vulkan / D3D12と説明。
-- Unity 6000.3公式ではD3D11、OpenGL、OpenGLES、WebGLもAPI利用対象として記載し、これらは**従来のShader Warmupへフォールバック**する。すべてで同等のPSO生成になるわけではない。
-- eBook p.161のAPI名・処理例は参照用。実装前に6000.3のAPIリファレンスとPackage構成で再確認する。
+- 参照したUnity公式資料ではD3D11、OpenGL、OpenGLES、WebGLもAPI利用対象として記載し、これらは**従来のShader Warmupへフォールバック**する。すべてで同等のPSO生成になるわけではない。
+- eBook p.161のAPI名・処理例は参照用。実装前に対象EditorのAPIリファレンスとPackage構成で再確認する。
 
 ## 検証
 

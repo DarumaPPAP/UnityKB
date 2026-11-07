@@ -2,8 +2,6 @@
 title: "C# Job SystemのScheduling・依存・Complete"
 type: howto
 status: reviewed
-unity_versions:
-  - "6000.3"
 source_checked: 2026-11-07
 sources:
   - "https://unity3d.jp/game/game-ebooks/unity-dots/"
@@ -14,7 +12,7 @@ tested_editor_versions: []
 
 # C# Job SystemのScheduling・依存・Complete
 
-> 原典：Unity Technologies『Unity の上級開発者向け Data-Oriented Technology Stack (DOTS)』（2024年発行、**Unity 2022 LTS版**）、PDF p.9–12。2026-11-07にUnity 6000.3 / Entities 1.5の公式資料と照合。原典の事例・コードは当時の条件。
+> 原典：Unity Technologies『Unity の上級開発者向け Data-Oriented Technology Stack (DOTS)』（2024年発行、**Unity 2022 LTS版**）、PDF p.9–12。2026-11-07にUnity公式資料およびEntities 1.5の公式資料と照合。原典の事例・コードは当時の条件。
 
 ## 事実
 
@@ -32,7 +30,7 @@ tested_editor_versions: []
 
 ## eBookとの時代差
 
-p.10の「8コアなら7 Worker」は原典の**説明用例**。実際のWorker数はPlatform、Job Worker設定、実行環境等に依存し、必ずその数になるとは保証しない。p.11の「Schedule/CompleteはMain Threadのみ」は、Unity 6000.3の公式**Jobs overview**でも通常のC# Job Systemの制約として記載されている。Job本体の実行スレッドと、`Schedule()` / `Complete()`を呼び出すスレッドを混同しない。特殊なJob APIや別の非同期APIについては個別リファレンスで確認する。
+p.10の「8コアなら7 Worker」は原典の**説明用例**。実際のWorker数はPlatform、Job Worker設定、実行環境等に依存し、必ずその数になるとは保証しない。p.11の「Schedule/CompleteはMain Threadのみ」は、参照したUnity公式の**Jobs overview**でも通常のC# Job Systemの制約として記載されている。Job本体の実行スレッドと、`Schedule()` / `Complete()`を呼び出すスレッドを混同しない。特殊なJob APIや別の非同期APIについては個別リファレンスで確認する。
 
 ## 失敗条件と検証
 

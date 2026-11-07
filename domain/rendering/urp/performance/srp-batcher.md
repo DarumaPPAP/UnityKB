@@ -2,8 +2,6 @@
 title: "SRP Batcherの仕組みとDraw Callとの違い"
 type: explanation
 status: reviewed
-unity_versions:
-  - "6000.3"
 render_pipelines:
   - srp
   - urp
@@ -18,7 +16,7 @@ tested_editor_versions: []
 
 # SRP Batcherの仕組みとDraw Callとの違い
 
-> 原典: Unity Technologies『上級 Unity クリエイター向け URP 入門 — Unity 6 版』（2024年）、PDF p.12, 170–171。Unity 6000.3 公式文書を2026-11-06に照合。書籍の実験値・画面名は発行時点のもの。
+> 原典: Unity Technologies『上級 Unity クリエイター向け URP 入門 — Unity 6 版』（2024年）、PDF p.12, 170–171。参照時点のUnity公式文書を2026-11-06に照合。書籍の実験値・画面名は発行時点のもの。
 
 ## 結論
 
@@ -26,7 +24,7 @@ tested_editor_versions: []
 
 SRP Batcherの主要な利点は**描画前のCPUによるRender State/Material Property設定コストを削減すること**。Meshや複数Drawを自動的に1 Draw Callへ結合するGPU Instancing／Mesh Batchingと混同しない。
 
-## 仕組み（Unity 6000.3公式）
+## 仕組み
 
 - 同じShader Variantを使うマテリアルを連続して処理するとき、Material情報をGPU側Constant Bufferに保持し、再設定を減らす。
 - UnityPerMaterial等のCBUFFERのレイアウトが適合し、対応Shader Variantを維持できることが重要。
@@ -48,7 +46,7 @@ Material InspectorのSRP Batcher Compatibility、Frame DebuggerのSRP Batch、Se
 
 ## 原典の補正
 
-2024年eBookには「SRP BatcherがDraw Callsを減らす」と読める表現がある。Unity 6000.3公式のより厳密な説明は「Render State更新を減らす」であり、ここを正本とする。
+2024年eBookには「SRP BatcherがDraw Callsを減らす」と読める表現がある。参照したUnity公式マニュアルでのより厳密な説明は「Render State更新を減らす」であり、ここを正本とする。
 
 ## 関連
 

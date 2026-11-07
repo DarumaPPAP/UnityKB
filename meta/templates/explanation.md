@@ -2,7 +2,6 @@
 title: "（テーマ名を入力）"
 type: explanation
 status: draft
-unity_versions: []
 render_pipelines: []
 sources: []
 tested_editor_versions: []

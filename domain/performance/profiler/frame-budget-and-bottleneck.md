@@ -2,8 +2,6 @@
 title: "フレーム予算とCPU/GPU律速の判定"
 type: explanation
 status: reviewed
-unity_versions:
-  - "6000.3"
 source_checked: 2026-11-06
 sources:
   - "https://unity3d.jp/game/ultimate-guide-to-profiling-unity-games-unity-6/"
@@ -14,7 +12,7 @@ tested_editor_versions: []
 
 # フレーム予算とCPU/GPU律速の判定
 
-> 原典: Unity Technologies『Unity ゲームのプロファイリングに関する決定版ガイド（Unity 6版）』（2025年・添付PDF）、本文記載のページ。原典の例・推奨値は測定条件に依存する。Unity 6000.3の公式資料と確認日（2026-11-06）を区別して記録。
+> 原典: Unity Technologies『Unity ゲームのプロファイリングに関する決定版ガイド（Unity 6版）』（2025年・添付PDF）、本文記載のページ。原典の例・推奨値は測定条件に依存する。参照したUnity公式資料と確認日（2026-11-06）を区別して記録。
 
 ## 結論
 
@@ -40,7 +38,7 @@ tested_editor_versions: []
 
 - `WaitForTargetFPS`は通常フレームレート制限の待機を示し、同時間をスクリプト負荷として数えない。
 - `Gfx.WaitForPresentOnGfxThread`等は、単独でGPU律速と断定できない。Render Threadの忙しさ、VSync、GPU待機とフレームの関係をTimelineで確認。
-- Unity 6000.3のHighlightsはMain/Render Threadの待機を除いた**CPU Active Time**を表示する。GPU Timeと合算せずそれぞれの予算超過を確認。
+- 参照した公式マニュアルのHighlightsはMain/Render Threadの待機を除いた**CPU Active Time**を表示する。GPU Timeと合算せずそれぞれの予算超過を確認。
 
 ## 失敗条件
 

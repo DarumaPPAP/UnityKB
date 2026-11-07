@@ -2,8 +2,6 @@
 title: "Unity Performance ドメイン知識索引"
 type: reference
 status: reviewed
-unity_versions:
-  - "6000.3"
 source_checked: 2026-11-06
 sources:
   - "https://unity3d.jp/game/ultimate-guide-to-profiling-unity-games-unity-6/"
@@ -12,7 +10,7 @@ tested_editor_versions: []
 
 # Unity Performance ドメイン知識索引
 
-本フォルダは**Unityのレンダーパイプラインに依存しない性能分析・予算管理**の入口。分野横断的な測定手順・Profiler/解析ツールの詳細は `profiler/` に集約し、URP特有のGPU・Renderer Feature・Render Graphの診断は既存のURPドメインへリンクする。調査結果は2025年版Unity公式プロファイリングeBookとUnity 6000.3の公式資料に基づくが、**実機テスト済みではない**。
+本フォルダは**Unityのレンダーパイプラインに依存しない性能分析・予算管理**の入口。分野横断的な測定手順・Profiler/解析ツールの詳細は `profiler/` に集約し、URP特有のGPU・Renderer Feature・Render Graphの診断は既存のURPドメインへリンクする。調査結果は2025年版Unity公式プロファイリングeBookと参照時点の公式資料に基づくが、**実機テスト済みではない**。
 
 ## 分類
 

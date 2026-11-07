@@ -2,8 +2,6 @@
 title: "Burst・Native Collections・Mathematicsの適用条件"
 type: reference
 status: reviewed
-unity_versions:
-  - "6000.3"
 source_checked: 2026-11-07
 sources:
   - "https://unity3d.jp/game/game-ebooks/unity-dots/"
@@ -14,7 +12,7 @@ tested_editor_versions: []
 
 # Burst・Native Collections・Mathematicsの適用条件
 
-> 原典：Unity Technologies『Unity の上級開発者向け Data-Oriented Technology Stack (DOTS)』（2024年発行、**Unity 2022 LTS版**）、PDF p.12–15。2026-11-07にUnity 6000.3 / Entities 1.5の公式資料と照合。原典の事例・コードは当時の条件。
+> 原典：Unity Technologies『Unity の上級開発者向け Data-Oriented Technology Stack (DOTS)』（2024年発行、**Unity 2022 LTS版**）、PDF p.12–15。2026-11-07にUnity公式資料およびEntities 1.5の公式資料と照合。原典の事例・コードは当時の条件。
 
 ## スタックの責務（原典）
 
@@ -26,7 +24,7 @@ tested_editor_versions: []
 
 ## バージョン依存の注意
 
-Unity 6000.3公式Package一覧ではBurst / Collections / MathematicsがReleasedである。**実際の選択バージョンはmanifest.json/lockfileで確認**し、本書のUnity 2022例をそのまま最新APIと見なさない。
+参照したUnity公式Package一覧ではBurst / Collections / MathematicsがReleasedである。**実際の選択バージョンはmanifest.json/lockfileで確認**し、本書のUnity 2022例をそのまま最新APIと見なさない。
 
 原典p.13の比較は特定の`FindNearest`サンプルで`342.9ms → 1.4ms`という差を示す。しかし、同一条件でBurstだけをON/OFFしたA/Bとは限らず、対象データ量・Job化・コード生成も効果に寄与し得る。プロジェクトで同倍率を期待しない。
 

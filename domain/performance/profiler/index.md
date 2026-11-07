@@ -2,8 +2,6 @@
 title: "Unity 6プロファイリングガイドの知識索引"
 type: reference
 status: reviewed
-unity_versions:
-  - "6000.3"
 source_checked: 2026-11-06
 sources:
   - "https://unity3d.jp/game/ultimate-guide-to-profiling-unity-games-unity-6/"
@@ -13,7 +11,7 @@ tested_editor_versions: []
 
 # Unity 6プロファイリングガイドの知識索引
 
-> 原典: Unity Technologies『Unity ゲームのプロファイリングに関する決定版ガイド（Unity 6版）』（2025年・添付PDF）、本文記載のページ。原典の例・推奨値は測定条件に依存する。Unity 6000.3の公式資料と確認日（2026-11-06）を区別して記録。
+> 原典: Unity Technologies『Unity ゲームのプロファイリングに関する決定版ガイド（Unity 6版）』（2025年・添付PDF）、本文記載のページ。原典の例・推奨値は測定条件に依存する。参照したUnity公式資料と確認日（2026-11-06）を区別して記録。
 
 ## 目的と適用範囲
 
@@ -52,7 +50,7 @@ tested_editor_versions: []
 - eBook p.22のフローチャートは大局→CPU Main / Worker / Render / GPU →調査→再計測の反復を示す。選択肢は**診断の入口**であり、特定マーカーだけで根因が確定するものではない。
 - eBook p.36の「アイドル時間約35%」はモバイル熱余裕の**例**。Switch/コンソールへ定数として流用しない。
 - eBook中のサンプル数値（33.33 ms、個々のマーカー時間、300フレーム）は例示であり、プロジェクト測定値ではない。
-- Unity6の機能でもPackageバージョンによりUI/APIは異なる。Unity 6000.3で確認したURLを記事のsourcesに記載する。
+- Unity6の機能でもPackageバージョンによりUI/APIは異なる。参照した公式マニュアルのURLを各記事のsourcesに記載する。URLの版はノート全体の適用Versionを意味しない。
 
 
 ## 検証状態

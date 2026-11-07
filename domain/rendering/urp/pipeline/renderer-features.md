@@ -2,8 +2,6 @@
 title: "URP Renderer Featureとカスタム描画パス"
 type: howto
 status: reviewed
-unity_versions:
-  - "6000.3"
 render_pipelines:
   - urp
 source_checked: 2026-11-06
@@ -17,7 +15,7 @@ tested_editor_versions: []
 
 # URP Renderer Featureとカスタム描画パス
 
-> 原典: Unity Technologies『上級 Unity クリエイター向け URP 入門 — Unity 6 版』（2024年）、PDF p.105–121。Unity 6000.3 公式文書を2026-11-06に照合。書籍の実験値・画面名は発行時点のもの。
+> 原典: Unity Technologies『上級 Unity クリエイター向け URP 入門 — Unity 6 版』（2024年）、PDF p.105–121。参照時点のUnity公式文書を2026-11-06に照合。書籍の実験値・画面名は発行時点のもの。
 
 ## 結論
 
@@ -37,7 +35,7 @@ Renderer FeatureはUniversal Rendererへ描画処理を注入する拡張点。�
 1. Built-inのRender Objects Featureで目的が満たせないか先に検討する。
 2. Renderer FeatureとPassを作り、AddRenderPassesでEnqueueする。URPはカメラごとにこの処理を呼ぶ。
 3. RecordRenderGraphでCameraのResourceを取得し、ReadとWriteを明示してPassを登録する。
-4. 画面全体の単純な処理ならUnity 6000.3のAddBlitPassを優先的に比較する。汎用のRaster Passを増やす必要があるとは限らない。
+4. 画面全体の単純な処理では、URPの`AddBlitPass`が利用できる構成なら優先的に比較する。汎用のRaster Passを増やす必要があるとは限らない。
 5. 最終結果へ到達するOutputを定義し、カメラ/Stack別にPassが何回実行されるか確認する。
 
 ## 設計上の失敗例

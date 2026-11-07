@@ -2,8 +2,6 @@
 title: "Shader Graph・VFX Graph・STP・URP追加表現機能"
 type: reference
 status: reviewed
-unity_versions:
-  - "6000.3"
 render_pipelines:
   - urp
 source_checked: 2026-11-06
@@ -18,7 +16,7 @@ tested_editor_versions: []
 
 # Shader Graph・VFX Graph・STP・URP追加表現機能
 
-> 原典: Unity Technologies『上級 Unity クリエイター向け URP 入門 — Unity 6 版』（2024年）、PDF p.82–91, 138–159。Unity 6000.3 公式文書を2026-11-06に照合。書籍の実験値・画面名は発行時点のもの。
+> 原典: Unity Technologies『上級 Unity クリエイター向け URP 入門 — Unity 6 版』（2024年）、PDF p.82–91, 138–159。参照時点のUnity公式文書を2026-11-06に照合。書籍の実験値・画面名は発行時点のもの。
 
 ## 対象と整理
 
@@ -39,7 +37,7 @@ eBookでは、技術実装以外のアーティスト向けツールと描画表
 
 eBook p.156–157はRender Scale 0.25の比較画像を示すが、これは特定シーンの画質比較であり全機種の「品質・性能優位性」を意味しない。時空間手法ではTemporal Historyに由来するゴースト等のアーティファクトも評価する。
 
-## STPの対応条件（Unity 6000.3公式）
+## STPの対応条件（参照した公式資料）
 
 - STPはCompute Shaderを使用し、**Shader Model 5.0**が必要。OpenGL ESには対応しない。
 - Spatial-Temporal処理にはTAAの前処理が必要で、未選択でもSTPが有効なときは暗黙に有効化される。
