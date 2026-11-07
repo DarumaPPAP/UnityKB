@@ -13,7 +13,7 @@ tested_editor_versions: []
 
 # Unity 6 URP eBook ドメイン知識ガイド
 
-原典はUnity Technologies（2024）『上級 Unity クリエイター向けユニバーサルレンダーパイプライン（URP）入門 — Unity 6版』。アップロードされた189ページのPDFの目次と関連セクションを参照し、**公式eBookと参照時点のUnity公式資料から整理した知識**を整理した。PDFそのものはリポジトリへ複製しない。
+原典はUnity Technologies（2024）『上級 Unity クリエイター向けユニバーサルレンダーパイプライン（URP）入門 — Unity 6版』。アップロードされた189ページのPDFの目次と関連セクションを参照し、**公式eBookと参照時点のUnity公式資料**を基に知識を整理した。PDFそのものはリポジトリへ複製しない。
 
 ## ジャンル別構成
 

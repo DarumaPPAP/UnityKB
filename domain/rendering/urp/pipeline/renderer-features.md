@@ -35,7 +35,7 @@ Renderer FeatureはUniversal Rendererへ描画処理を注入する拡張点。�
 1. Built-inのRender Objects Featureで目的が満たせないか先に検討する。
 2. Renderer FeatureとPassを作り、AddRenderPassesでEnqueueする。URPはカメラごとにこの処理を呼ぶ。
 3. RecordRenderGraphでCameraのResourceを取得し、ReadとWriteを明示してPassを登録する。
-4. 画面全体の単純な処理ならURPの`AddBlitPass`が利用できる構成なら優先的に比較する。汎用のRaster Passを増やす必要があるとは限らない。
+4. 画面全体の単純な処理では、URPの`AddBlitPass`が利用できる構成なら優先的に比較する。汎用のRaster Passを増やす必要があるとは限らない。
 5. 最終結果へ到達するOutputを定義し、カメラ/Stack別にPassが何回実行されるか確認する。
 
 ## 設計上の失敗例

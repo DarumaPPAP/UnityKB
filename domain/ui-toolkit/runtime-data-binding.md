@@ -49,5 +49,5 @@ PDF p.70–95, 141–142。宣言的なBindingは手書き更新処理を減ら�
 ## 出典・検証状態
 
 - 原典：Unity Technologies『Unity 上級開発者向けUI Toolkit（Unity 6エディション）』（©2025・添付PDF）。本文のp.は表紙を含むPDFのページ番号。
-- Source：PDFと上記参照時点のUnity公式資料を確認（2026-11-07）。
+- Source：PDFと参照したUnity公式資料を確認（2026-11-07）。
 - Static / Compile / Editor / Player / Device / Performance：**未実施**。status: reviewedはEditorや実機での動作・性能検証済みを意味しない。
