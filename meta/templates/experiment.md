@@ -2,7 +2,6 @@
 title: "（実験名を入力）"
 type: experiment
 status: draft
-unity_versions: []
 render_pipelines: []
 sources: []
 tested_editor_versions: []

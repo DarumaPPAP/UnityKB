@@ -2,8 +2,6 @@
 title: "GPU Resident Drawer・GPU Occlusion Culling"
 type: explanation
 status: reviewed
-unity_versions:
-  - "6000.3"
 render_pipelines:
   - urp
 source_checked: 2026-11-06
@@ -17,13 +15,13 @@ tested_editor_versions: []
 
 # GPU Resident Drawer・GPU Occlusion Culling
 
-> 原典: Unity Technologies『上級 Unity クリエイター向け URP 入門 — Unity 6 版』（2024年）、PDF p.31–32, 168–170。Unity 6000.3 公式文書を2026-11-06に照合。書籍の実験値・画面名は発行時点のもの。
+> 原典: Unity Technologies『上級 Unity クリエイター向け URP 入門 — Unity 6 版』（2024年）、PDF p.31–32, 168–170。参照時点のUnity公式文書を2026-11-06に照合。書籍の実験値・画面名は発行時点のもの。
 
 ## 結論
 
 GPU Resident DrawerはMeshRendererのGPU InstancingをBatchRendererGroup（BRG）で自動化し、**CPUの描画発行コスト削減**を狙う機能。ParticleSystem、SkinnedMeshRenderer、VFX Graphの一括最適化手段ではない。
 
-## 必須条件（Unity 6000.3公式）
+## 必須条件・確認事項
 
 - 公式の**有効化手順**ではForward+のRendererを指定する。
 - SRP Batcherを有効化する。
@@ -33,7 +31,7 @@ GPU Resident DrawerはMeshRendererのGPU InstancingをBatchRendererGroup（BRG�
 
 ## 公式資料間の表記差（Deferred+）
 
-Unity 6000.3の**GPU Resident Drawer個別有効化手順**ではForward+が必須と記載される一方、同Versionの**Render Pipeline Feature Comparison**ではForward+とDeferred+を対応経路として掲載している。資料間に差があるため、Deferred+でのGPU Resident Drawer利用をこのノートでは確証済みとしない。対象Editor/Graphics API/実機で有効化・Hybrid Batch Group・CPU Renderingを確認すること。
+参照した同一版の公式資料の**GPU Resident Drawer個別有効化手順**ではForward+が必須と記載される一方、同Versionの**Render Pipeline Feature Comparison**ではForward+とDeferred+を対応経路として掲載している。資料間に差があるため、Deferred+でのGPU Resident Drawer利用をこのノートでは確証済みとしない。対象Editor/Graphics API/実機で有効化・Hybrid Batch Group・CPU Renderingを確認すること。
 
 ## GPU Occlusion Cullingとの関係
 

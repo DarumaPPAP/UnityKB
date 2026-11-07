@@ -184,14 +184,14 @@ def check_note_properties(path: Path, root: Path, contents: str, findings: list[
     for key in EDITOR_SINGLE_FIELDS:
         if key in data and data[key] is not None and data[key] != "":
             check_version_string(data[key], nodes.get(key), EDITOR_VERSION, "S6", name, key, findings)
+    if "unity_versions" in data:
+        append(findings, "S7", "ERROR", name, "unity_versionsは使用しません。特定Releaseの変更・不具合はdomain/version/のrelease_lineに記録してください")
     if is_version:
         folder = rel.parts[2]
         if data.get("release_line") != folder:
             append(findings, "S7", "ERROR", name, f"release_lineが親フォルダ {folder} と一致しません")
         if data.get("type") not in VERSION_TYPES:
             append(findings, "S7", "ERROR", name, "Versionノートのtypeはrelease_note/known_issue/migrationのみです")
-        if "unity_versions" in data:
-            append(findings, "S7", "ERROR", name, "Versionノートにunity_versionsを混在させないでください")
         if data.get("release_stage") not in STAGE_VALUES:
             append(findings, "S8", "ERROR", name, "release_stageはalpha/beta/release/unknownのいずれかが必須です")
         if not data.get("source_checked"):

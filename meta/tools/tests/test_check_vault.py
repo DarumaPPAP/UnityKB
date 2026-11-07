@@ -212,6 +212,17 @@ def test_s7_release_folder_mismatch_and_type(vault):
     assert len(errors(vault, "S7")) == 2
 
 
+@pytest.mark.parametrize("version_property", ['unity_versions: []', 'unity_versions: ["6000.3"]'])
+def test_s7_generic_unity_versions_rejected(vault, version_property):
+    write(vault, "domain/general.md", f"---\ntype: explanation\nstatus: draft\n{version_property}\n---\n")
+    assert errors(vault, "S7")
+
+
+def test_s7_generic_without_unity_versions_valid(vault):
+    write(vault, "domain/general.md", "---\ntype: explanation\nstatus: draft\n---\n")
+    assert errors(vault, "S7") == []
+
+
 def test_s7_unity_versions_mixed(vault):
     write(vault, "domain/version/6000.3/test.md", '''
         ---

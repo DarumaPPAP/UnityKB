@@ -2,8 +2,6 @@
 title: "ProfilerMarker・Call Stacks・Deep Profilingの使い分け"
 type: howto
 status: reviewed
-unity_versions:
-  - "6000.3"
 source_checked: 2026-11-06
 sources:
   - "https://unity3d.jp/game/ultimate-guide-to-profiling-unity-games-unity-6/"
@@ -15,7 +13,7 @@ tested_editor_versions: []
 
 # ProfilerMarker・Call Stacks・Deep Profilingの使い分け
 
-> 原典: Unity Technologies『Unity ゲームのプロファイリングに関する決定版ガイド（Unity 6版）』（2025年・添付PDF）、本文記載のページ。原典とUnity 6000.3公式資料を2026-11-06に照合。Unity Player・ターゲット実機での検証は別途必要。
+> 原典: Unity Technologies『Unity ゲームのプロファイリングに関する決定版ガイド（Unity 6版）』（2025年・添付PDF）、本文記載のページ。原典と参照時点のUnity公式資料を2026-11-06に照合。Unity Player・ターゲット実機での検証は別途必要。
 
 ## 結論
 
@@ -34,7 +32,7 @@ tested_editor_versions: []
 - サンプリングベースは低オーバーヘッドで全体像を、インストルメンテーションベースはマーカー箇所の高詳細を得る（p.14–15）。
 - Deep Profilingは各メソッドにマーカーを追加するため、**深いコールスタックほど追加計測コスト**がかかりうる（p.80–81）。
 - `GC.Alloc`は割当箇所/サイズを確認するもので、`GC.Alloc`マーカーの時間を割当コストそのものと見なさない（p.27）。
-- Unity 6000.3のCPU Usage公式資料では`GC.Alloc`、`UnsafeUtility.Malloc`、`JobHandle.Complete`のFull Call Stacks取得が説明されている。
+- 参照したUnity公式のCPU Usage資料では`GC.Alloc`、`UnsafeUtility.Malloc`、`JobHandle.Complete`のFull Call Stacks取得が説明されている。
 
 ## 実務ルール
 

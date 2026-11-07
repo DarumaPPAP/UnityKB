@@ -2,8 +2,6 @@
 title: "DOTSの前提：メモリ・CPU Cache・スレッド"
 type: explanation
 status: reviewed
-unity_versions:
-  - "6000.3"
 source_checked: 2026-11-07
 sources:
   - "https://unity3d.jp/game/game-ebooks/unity-dots/"
@@ -13,7 +11,7 @@ tested_editor_versions: []
 
 # DOTSの前提：メモリ・CPU Cache・スレッド
 
-> 原典：Unity Technologies『Unity の上級開発者向け Data-Oriented Technology Stack (DOTS)』（2024年発行、**Unity 2022 LTS版**）、PDF p.5–8, 37–44。2026-11-07にUnity 6000.3 / Entities 1.5の公式資料と照合。原典の事例・コードは当時の条件。
+> 原典：Unity Technologies『Unity の上級開発者向け Data-Oriented Technology Stack (DOTS)』（2024年発行、**Unity 2022 LTS版**）、PDF p.5–8, 37–44。2026-11-07にUnity公式資料およびEntities 1.5の公式資料と照合。原典の事例・コードは当時の条件。
 
 ## 原典の背景
 

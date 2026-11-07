@@ -2,8 +2,6 @@
 title: "Light Probe・APV・Reflection Probeの選択"
 type: explanation
 status: reviewed
-unity_versions:
-  - "6000.3"
 render_pipelines:
   - urp
 source_checked: 2026-11-06
@@ -18,7 +16,7 @@ tested_editor_versions: []
 
 # Light Probe・APV・Reflection Probeの選択
 
-> 原典: Unity Technologies『上級 Unity クリエイター向け URP 入門 — Unity 6 版』（2024年）、PDF p.58–81。Unity 6000.3 公式文書を2026-11-06に照合。書籍の実験値・画面名は発行時点のもの。
+> 原典: Unity Technologies『上級 Unity クリエイター向け URP 入門 — Unity 6 版』（2024年）、PDF p.58–81。参照時点のUnity公式文書を2026-11-06に照合。書籍の実験値・画面名は発行時点のもの。
 
 ## 結論
 
@@ -37,7 +35,7 @@ tested_editor_versions: []
 1. URP AssetでLight Probe Lighting方式を確認し、必要なSceneにAPVを配置する。
 2. Baking SetとProbe密度を設計し、Bake結果をRendering DebuggerのProbe Volumes表示で検証する。
 3. 壁裏の光が漏れる場合、まず壁の厚み・Probe配置・Rendering Layersを確認。必要に応じてBias、Dilation、Probe Adjustment Volumeを調整して再Bakeする。
-4. 大規模シーンではStreamingを検討。Unity 6000.3では**APVのStreamingとAssetBundles/Addressablesによるロードは同時に併用しない**旨が公式に記載されている。
+4. 大規模シーンではStreamingを検討。参照したUnity公式資料では**APVのStreamingとAssetBundles/Addressablesによるロードを併用しない**と記載されている。対応状況は使用するPackageとUnityの組み合わせで再確認する。
 5. Lighting Scenariosをブレンドするなら、各BakeでProbe位置・個数を一致させる必要がある。直射光・ライトの有効状態は別途制御する。
 
 ## 間違えやすい点

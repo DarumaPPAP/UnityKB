@@ -2,8 +2,6 @@
 title: "Entities Graphicsの適用条件・BatchRendererGroup・URP互換性"
 type: reference
 status: reviewed
-unity_versions:
-  - "6000.3"
 render_pipelines:
   - urp
   - hdrp
@@ -18,13 +16,13 @@ tested_editor_versions: []
 
 # Entities Graphicsの適用条件・BatchRendererGroup・URP互換性
 
-> 原典：Unity Technologies『Unity の上級開発者向け Data-Oriented Technology Stack (DOTS)』（2024年発行・**Unity 2022 LTS版**）、PDF p.9, 25。2026-11-07にUnity 6000.3関連資料・Entities 1.5の公式条件を別途確認。
+> 原典：Unity Technologies『Unity の上級開発者向け Data-Oriented Technology Stack (DOTS)』（2024年発行・**Unity 2022 LTS版**）、PDF p.9, 25。2026-11-07にUnity公式資料・Entities 1.5の公式条件を別途確認。
 
 ## 原典に書かれた機構
 
 eBook p.25はEntities Graphicsが**URP/HDRPを介してEntityを描画**し、`BatchRendererGroup`を中心に実装されること、LOD・Lightmap・Material Property Overrideのサンプルを含むことを説明する。**ECSにデータを置くことと、Entities Graphicsに描画させることは別の選択**。
 
-## Unity 6000.3 / Entities Graphics 1.5の公式対応条件
+## Entities Graphicsの対応条件（Package・Platformで確認）
 
 | 項目 | 公式資料の内容 | 採用上の意味 |
 | --- | --- | --- |

@@ -2,8 +2,6 @@
 title: "GPU律速と描画負荷のプロファイリング"
 type: howto
 status: reviewed
-unity_versions:
-  - "6000.3"
 source_checked: 2026-11-06
 sources:
   - "https://unity3d.jp/game/ultimate-guide-to-profiling-unity-games-unity-6/"
@@ -14,7 +12,7 @@ tested_editor_versions: []
 
 # GPU律速と描画負荷のプロファイリング
 
-> 原典: Unity Technologies『Unity ゲームのプロファイリングに関する決定版ガイド（Unity 6版）』（2025年・添付PDF）、本文記載のページ。原典の例・推奨値は測定条件に依存する。Unity 6000.3の公式資料と確認日（2026-11-06）を区別して記録。
+> 原典: Unity Technologies『Unity ゲームのプロファイリングに関する決定版ガイド（Unity 6版）』（2025年・添付PDF）、本文記載のページ。原典の例・推奨値は測定条件に依存する。参照したUnity公式資料と確認日（2026-11-06）を区別して記録。
 
 ## 結論
 

@@ -2,7 +2,7 @@
 
 ## 技術分野
 
-### DOTS / ECS — 2022 LTS公式eBookをUnity 6.3と照合
+### DOTS / ECS — DOTSの仕組みと採用判断
 
 - [DOTS公式eBookの索引・2022/Unity 6差分](domain/dots/index.md)
 - [データ指向設計・処理パイプライン](domain/dots/fundamentals/data-oriented-design.md)

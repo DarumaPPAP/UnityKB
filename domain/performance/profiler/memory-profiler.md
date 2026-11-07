@@ -2,8 +2,6 @@
 title: "Memory Profilerでのメモリ分類とスナップショット比較"
 type: howto
 status: reviewed
-unity_versions:
-  - "6000.3"
 source_checked: 2026-11-06
 sources:
   - "https://unity3d.jp/game/ultimate-guide-to-profiling-unity-games-unity-6/"
@@ -14,7 +12,7 @@ tested_editor_versions: []
 
 # Memory Profilerでのメモリ分類とスナップショット比較
 
-> 原典: Unity Technologies『Unity ゲームのプロファイリングに関する決定版ガイド（Unity 6版）』（2025年・添付PDF）、本文記載のページ。原典とUnity 6000.3公式資料を2026-11-06に照合。Unity Player・ターゲット実機での検証は別途必要。
+> 原典: Unity Technologies『Unity ゲームのプロファイリングに関する決定版ガイド（Unity 6版）』（2025年・添付PDF）、本文記載のページ。原典と参照時点のUnity公式資料を2026-11-06に照合。Unity Player・ターゲット実機での検証は別途必要。
 
 ## 結論
 

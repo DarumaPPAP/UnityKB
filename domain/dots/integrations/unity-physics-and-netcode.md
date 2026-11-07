@@ -2,8 +2,6 @@
 title: "Unity Physics・Netcode for Entities・Character Controller"
 type: reference
 status: reviewed
-unity_versions:
-  - "6000.3"
 source_checked: 2026-11-07
 sources:
   - "https://unity3d.jp/game/game-ebooks/unity-dots/"
@@ -15,7 +13,7 @@ tested_editor_versions: []
 
 # Unity Physics・Netcode for Entities・Character Controller
 
-> 原典：Unity Technologies『Unity の上級開発者向け Data-Oriented Technology Stack (DOTS)』（2024年発行・**Unity 2022 LTS版**）、PDF p.26–29。2026-11-07にUnity 6000.3関連資料・Entities 1.5の公式条件を別途確認。
+> 原典：Unity Technologies『Unity の上級開発者向け Data-Oriented Technology Stack (DOTS)』（2024年発行・**Unity 2022 LTS版**）、PDF p.26–29。2026-11-07にUnity公式資料・Entities 1.5の公式条件を別途確認。
 
 ## eBookの説明
 
@@ -25,7 +23,7 @@ tested_editor_versions: []
 | Netcode for Entities（p.26–28） | Authoritative Server、Ghost Snapshot、Client-side Predictionを概説 | ネットワーク遅延、Prediction/Resimulation、帯域幅 |
 | Character Controller（p.28–29） | ECSベースのKinematic Characterの仕組みとサンプル | 当たり判定・地形・Animation連携 |
 
-Unity 6000.3の公式Released Packages一覧には`com.unity.physics`、`com.unity.netcode`、`com.unity.charactercontroller`が存在する。ただし**互換Package VersionとサポートPlatformをプロジェクト側で固定**してからAPI検証する。
+参照したUnity公式Package一覧には`com.unity.physics`、`com.unity.netcode`、`com.unity.charactercontroller`が存在する。ただし**互換Package VersionとサポートPlatformをプロジェクト側で固定**してからAPI検証する。
 
 ## Physicsの注意点
 

@@ -2,8 +2,6 @@
 title: "Unity 6 URP eBookドメイン知識ガイド"
 type: reference
 status: reviewed
-unity_versions:
-  - "6000.3"
 render_pipelines:
   - urp
 source_checked: 2026-11-06
@@ -15,7 +13,7 @@ tested_editor_versions: []
 
 # Unity 6 URP eBook ドメイン知識ガイド
 
-原典はUnity Technologies（2024）『上級 Unity クリエイター向けユニバーサルレンダーパイプライン（URP）入門 — Unity 6版』。アップロードされた189ページのPDFの目次と関連セクションを参照し、**2026-11-06時点のUnity 6000.3公式資料と照合した知識**を整理した。PDFそのものはリポジトリへ複製しない。
+原典はUnity Technologies（2024）『上級 Unity クリエイター向けユニバーサルレンダーパイプライン（URP）入門 — Unity 6版』。アップロードされた189ページのPDFの目次と関連セクションを参照し、**公式eBookと参照時点のUnity公式資料から整理した知識**を整理した。PDFそのものはリポジトリへ複製しない。
 
 ## ジャンル別構成
 
@@ -45,12 +43,12 @@ tested_editor_versions: []
 
 ## 原典と現行仕様を混同しない
 
-- 原典は**2024年のUnity 6版**であり、6000.3の最新仕様書ではない。EditorのUI名・APIのExperimental状態・サポートGraphics APIの差分を確認する。
-- eBook p.35の表に「Forward+」の列名重複があるため、数値・上限を引用するときは現行公式資料を優先する。Unity 6000.3の描画経路にはeBookにないDeferred+も含まれる。
+- 原典は**2024年のUnity 6版**であり、あらゆるReleaseに対する最新仕様書ではない。EditorのUI名・APIのExperimental状態・サポートGraphics APIの差分を確認する。
+- eBook p.35の表に「Forward+」の列名重複があるため、数値・上限を引用するときは現行公式資料を優先する。参照したURP公式マニュアルにはeBookに記載のないDeferred+も含まれる。
 - SRP BatcherはDraw Call削減というより、**CPU側のRender State更新の抑制**を本質とする。
 - eBook p.31のバッチ数3569→506は**特定のサンプル**。汎用的な改善率の根拠には使用しない。
-- eBook p.162のPSO対象Graphics API記述はUnity 6000.3のフォールバック仕様を反映していない。Unity 6000.3のGraphicsStateCollectionはExperimental扱い。
-- eBook掲載のShader/Renderer Featureコードは「読解例」。Unity 6000.3プロジェクトでのCompile/Device検証は**まだ行っていない**。
+- eBook p.162のPSO対象Graphics API記述は参照した公式マニュアルで説明されるフォールバック仕様を反映していない。その資料ではGraphicsStateCollectionがExperimental扱いになっている。
+- eBook掲載のShader/Renderer Featureコードは「読解例」。UnityプロジェクトでのCompile/Device検証は**まだ行っていない**。
 
 ## 今回の範囲と未実施
 
@@ -61,3 +59,5 @@ tested_editor_versions: []
 ## 維持方法
 
 Version固有の変更が公式Release Notesで確定した場合のみdomain/version/<release-line>/に差分を作る。一般的な仕組みはこのdomain/rendering/urp/に維持し、他分野へ本文を複製しない。
+
+> **Versionの扱い**：URLに記録されたUnityマニュアルの版は出典の追跡用であり、このURP知識全体をそのVersionに限定しない。特定のAPI・描画経路・Package対応は利用環境に応じて再確認する。

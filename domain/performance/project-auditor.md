@@ -2,8 +2,6 @@
 title: "Project Auditorでの静的性能診断"
 type: reference
 status: reviewed
-unity_versions:
-  - "6000.3"
 source_checked: 2026-11-06
 sources:
   - "https://unity3d.jp/game/ultimate-guide-to-profiling-unity-games-unity-6/"
@@ -13,7 +11,7 @@ tested_editor_versions: []
 
 # Project Auditorでの静的性能診断
 
-> 原典: Unity Technologies『Unity ゲームのプロファイリングに関する決定版ガイド（Unity 6版）』（2025年・添付PDF）、本文記載のページ。原典とUnity 6000.3公式資料を2026-11-06に照合。Unity Player・ターゲット実機での検証は別途必要。
+> 原典: Unity Technologies『Unity ゲームのプロファイリングに関する決定版ガイド（Unity 6版）』（2025年・添付PDF）、本文記載のページ。原典と参照時点のUnity公式資料を2026-11-06に照合。Unity Player・ターゲット実機での検証は別途必要。
 
 ## 結論
 
@@ -21,7 +19,7 @@ Project AuditorはAssets / Settings / Scriptsなどを解析する**静的診断
 
 ## 主な利用方法
 
-1. Unity 6000.3で利用可能な`com.unity.project-auditor`をPackage Managerから確認。
+1. 使用するUnity/Package構成で`com.unity.project-auditor`が利用可能かPackage Managerから確認。
 2. プロジェクトを解析し、Code / Settings Diagnostics、BuildReport、Asset情報を点検。
 3. 警告をパターン・対象数・修正コストで分類する。
 4. 修正候補ごとに対象Scene/PlayModeと実機ProfilerのBefore/Afterを測定。
@@ -33,7 +31,7 @@ eBook p.79–80はDomain Reloadを無効化する前に静的フィールドや�
 
 ## 注意
 
-- リリースされたPackage VersionはUnityのリリース時期とともに更新される。eBookの2025年時点のUI・VersionとUnity 6000.3現在のPackage一覧を区別。
+- リリースされたPackage VersionはUnityのリリース時期とともに更新される。eBookの2025年時点のUI・Versionと参照時点の公式Package一覧を区別。
 - 「警告0件」を実行速度改善やメモリ削減の根拠としない。
 - 大きいプロジェクトでは、Audit結果が古いImport設定やBuild構成を見ていないか確認。
 

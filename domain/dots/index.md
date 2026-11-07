@@ -1,9 +1,7 @@
 ---
-title: "Unity DOTS技術知識索引（2022 LTS原典・Unity 6.3照合）"
+title: "Unity DOTS技術知識索引"
 type: reference
 status: reviewed
-unity_versions:
-  - "6000.3"
 source_checked: 2026-11-07
 sources:
   - "https://unity3d.jp/game/game-ebooks/unity-dots/"
@@ -12,15 +10,15 @@ sources:
 tested_editor_versions: []
 ---
 
-# Unity DOTS技術知識索引（2022 LTS原典・Unity 6.3照合）
+# Unity DOTS技術知識索引
 
-> 原典：Unity Technologies『Unity の上級開発者向け Data-Oriented Technology Stack (DOTS)』（2024年発行、**Unity 2022 LTS版**）、PDF p.1–49。2026-11-07にUnity 6000.3 / Entities 1.5の公式資料と照合。原典の事例・コードは当時の条件。
+> 原典：Unity Technologies『Unity の上級開発者向け Data-Oriented Technology Stack (DOTS)』（2024年発行、**Unity 2022 LTS版**）、PDF p.1–49。2026-11-07にUnity公式資料およびEntities 1.5の公式資料と照合。原典の事例・コードは当時の条件。
 
 ## 位置付け
 
-本書はUnity 2022 LTSを対象とする**採用判断のための概念解説**であり、Unity 6.3向けAPIリファレンスではない。DOTSはC# Job System、Burst、Collections、Mathematics、Entities、Entities Graphics、Unity Physics、Netcode等の組合せであり、**一括移行を前提としない**（p.4, 9, 30）。
+本書はUnity 2022 LTSを対象とする**採用判断のための概念解説**であり、特定のEditor・Package向けAPIリファレンスではない。DOTSはC# Job System、Burst、Collections、Mathematics、Entities、Entities Graphics、Unity Physics、Netcode等の組合せであり、**一括移行を前提としない**（p.4, 9, 30）。
 
-Unity 6000.3ではEntities **1.5.0**がReleased。2024年時点の機能ロードマップ・Package互換性・サンプルVersionを現在の仕様と混同しない。
+参照時点のUnity公式Package一覧ではEntities **1.5.0**がReleasedと記載されていた。2024年時点の機能ロードマップ・Package互換性・サンプルVersionを現在の仕様と混同しない。
 
 ## テーマ別の正本
 
@@ -43,7 +41,7 @@ Unity 6000.3ではEntities **1.5.0**がReleased。2024年時点の機能ロー�
 
 - ECSのChunkは**16 KiB**の固定サイズで、1 Chunkあたりの上限は**128 Entities**。ただし実際の収容数は各ArchetypeのComponentサイズによる。容量が128固定ではない（p.17、Entities 1.5公式）。
 - eBook p.13のBurst大幅高速化（342.9ms→1.4ms）はチュートリアル固有の測定。ほかの処理への速度保証ではない。
-- eBook p.19の`IJobEntity.Execute(ref LocalTransform, in Velocity)`は引数名が欠落する**説明用の不完全なコード**。そのままコピーしてもコンパイルできない。Unity 6.3では当該Package VersionのAPIとサンプルを参照する。
+- eBook p.19の`IJobEntity.Execute(ref LocalTransform, in Velocity)`は引数名が欠落する**説明用の不完全なコード**。そのままコピーしてもコンパイルできない。実装時には採用するPackage VersionのAPIとサンプルを参照する。
 - Entities Graphics 1.5の公式ドキュメントでは**URPはForward+のみ**。Switchは対応プラットフォームに含まれるが、Forward構成のまま導入できるとは断定しない。
 - Job System + Burst **単独導入**と、Entities/ECS導入、Entities Graphicsによる描画変更は別々のDecision。
 
@@ -56,3 +54,5 @@ CPU/GPU/Memory計測の一般論は[Performance / Profiler](../performance/profi
 
 - Source：原典PDF該当箇所とPropertiesの公式URLを照合。
 - Static / Compile / Editor / Player / Device / Performance：**未実施**。`status: reviewed`は実機テスト済みを意味しない。
+
+> **Versionの扱い**：原典のUnity 2022 LTSや`sources`に含むUnityのマニュアル版は出典情報であり、このDOTS知識全体の適用Versionを固定しない。API・互換Packageは使用する組み合わせで確認する。
