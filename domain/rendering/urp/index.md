@@ -41,6 +41,10 @@ tested_editor_versions: []
 | 163–173, 185–187 | CPU/GPU Profiling / Optimization | [URP性能診断](performance/urp-performance-profiling.md) |
 | 12, 170–171 | SRP Batcher | [SRP Batcher（URPでの利用）](performance/srp-batcher.md) |
 
+## 他の公式eBookとの連携
+
+2025年版『Unity 6 で生産性を高めるためのヒント』p.52–65にあるLighting・Decal・Post Effect等の一般的な説明は本ドメインの既存正本へ接続する。Shader・Material Variantの管理は[共通Shader Variant](../common/shader-and-material-variants.md)、Trim Sheetと制作バジェットは[Asset制作](../common/asset-budgets-and-trim-sheets.md)を新しい正本として扱う。
+
 ## 原典と現行仕様を混同しない
 
 - 原典は**2024年のUnity 6版**であり、あらゆるReleaseに対する最新仕様書ではない。EditorのUI名・APIのExperimental状態・サポートGraphics APIの差分を確認する。

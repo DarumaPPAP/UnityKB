@@ -2,6 +2,41 @@
 
 ## 技術分野
 
+### 生産性向上ガイド（PDF全体の知識マップ）
+
+- [Unity生産性eBookと既存ドメインの対応](domain/productivity/index.md)
+
+### Editor / 制作ワークフロー
+
+- [Editorの知識索引](domain/editor/index.md)
+- [Scene・Inspector・Search](domain/editor/scene-inspection-and-search.md)
+- [PresetとAssetPostprocessor](domain/editor/presets-and-asset-import.md)
+- [Nested Prefab / Variant / Splines](domain/editor/prefab-and-spline-workflows.md)
+- [Build Profiles / Recorder](domain/editor/build-profiles-and-recorder.md)
+
+### 2D 制作・最適化
+
+- [2D知識索引](domain/2d/index.md)
+- [Sprite Atlas・Overdraw・Bleeding](domain/2d/sprite-atlas-and-overdraw.md)
+- [Aseprite・PSD Importer・Sprite Library](domain/2d/dcc-import-and-animation.md)
+- [Tilemap / Sprite Shape](domain/2d/tilemaps-and-sprite-shapes.md)
+- [2D Lighting・Transparency Sort](domain/2d/lighting-and-sorting.md)
+
+### C# / Scripting / Debugging
+
+- [Scripting知識索引](domain/scripting/index.md)
+- [Awaitable・Enter Play Mode](domain/scripting/awaitable-and-play-mode.md)
+- [ScriptableObject・asmdef・Scripting Defines](domain/scripting/scriptableobject-and-assemblies.md)
+- [Addressables・Object Pool](domain/scripting/asset-loading-and-pooling.md)
+- [Inspector属性・Editor Menu・ScriptTemplate](domain/scripting/editor-scripting-and-templates.md)
+- [Input System・AnimationCurve](domain/scripting/input-and-curves.md)
+- [Debug・Console・Log](domain/scripting/debugging-and-logging.md)
+
+### DevOps / ビルド連携
+
+- [DevOps索引](domain/devops/index.md)
+- [UVCS・Asset Manager・Build Automation / Build Server](domain/devops/unity-cloud-and-git.md)
+
 ### DOTS / ECS — DOTSの仕組みと採用判断
 
 - [DOTS公式eBookの索引・2022/Unity 6差分](domain/dots/index.md)
@@ -36,7 +71,12 @@
 - [URP描画性能診断](domain/rendering/urp/performance/urp-performance-profiling.md)
 
 
-その他の対象分類（記事未登録）：OOD / Editor / Rendering（common・brp・hdrp） / Animation / Unity Version差分。
+その他の対象分類（記事未登録）：OOD / Rendering（brp・hdrp） / Animation / Unity Version差分。
+
+### Rendering / Common（制作とShader）
+
+- [Shader Variant・Material Variant](domain/rendering/common/shader-and-material-variants.md)
+- [制作バジェット・Trim Sheet・DCCスケール](domain/rendering/common/asset-budgets-and-trim-sheets.md)
 
 ### Performance / Profiler — Unity 6公式eBookの知識
 
@@ -58,6 +98,7 @@
 ### UI Toolkit — Unity 6公式eBookの知識
 
 - [UI Toolkit全体索引](domain/ui-toolkit/index.md)
+- [UI Builder制作効率・USS Transition・UXML Template](domain/ui-toolkit/authoring-productivity.md)
 - [UXML・UI Builder・Flexbox](domain/ui-toolkit/structure-and-layout.md)
 - [USS・Theme・Selector](domain/ui-toolkit/styling-and-themes.md)
 - [Sprite・Dynamic Atlas・Font](domain/ui-toolkit/assets-and-text.md)
