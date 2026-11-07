@@ -27,6 +27,10 @@ tested_editor_versions: []
 | 94–95, 139–146 | Profiler、Layout、GC、UI更新の分析 | [計測とBenchmark](profiling-and-benchmark.md) |
 | 10–12, 全体 | uGUI / IMGUI / UI Toolkitの適用判断 | [導入・移行判断](adoption-and-migration.md) |
 
+## 別資料からの制作ワークフロー補足
+
+[『Unity 6 で生産性を高めるためのヒント』のUI Builder制作効率](authoring-productivity.md)は、別の2025年公式eBook p.66–74を出典とする。Canvas Background、USS Transition、Layout Debugger、Template再利用などの**編集手順**を扱う。元のUI Toolkit 148頁eBookの索引表には混ぜない。
+
 ## 正本と境界
 
 UI ToolkitのPanel、VisualTree、UXML、USS、UI Builder、Bindingおよび独自のBatch/Atlasに関する知識はここに置く。一般的なCPU/GPU Profilerの測定手法は[Performance](../performance/profiler/index.md)、URPのRenderer Feature/Render Graph/SRP Batcherは[URP](../rendering/urp/index.md)を正本とし、長文複製しない。
