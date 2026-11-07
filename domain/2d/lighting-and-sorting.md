@@ -12,7 +12,7 @@ sources:
 ## 原典で扱う表現
 
 - 2D IKとは別に、2D Lightは色・Intensity・Falloff・Blendを使って照明を表現する（p.43）。
-- IES風の配光は、Sprite ShapeのLight表現を使う例として紹介する。これは**IESファイルの直接サポートを保証する話ではない**。
+- IES風の配光は、**Spriteタイプの2D LightにカスタムのLight用Spriteを指定して減衰表現を調整する例**として紹介する。Sprite Shapeとは別の機能であり、**IESファイルの直接サポートを保証する話ではない**。
 - 2D RendererのTransparency Sort ModeでCustom Axisを設定し、重なりの前後関係をコントロールする（p.45）。
 - Custom Sprite Lit ShaderによってSprite単位の照明表現を差別化する（p.45–46）。
 
