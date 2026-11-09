@@ -73,6 +73,10 @@
 
 その他の対象分類（記事未登録）：OOD / Rendering（brp・hdrp） / Animation / Unity Version差分。
 
+### Rendering / Tech（個別技術と参考Source）
+
+- [Variable Rate Shading（VRS）](domain/rendering/tech/variable-rate-shading/variable-rate-shading.md)
+
 ### Rendering / Common（制作とShader）
 
 - [Shader Variant・Material Variant](domain/rendering/common/shader-and-material-variants.md)
