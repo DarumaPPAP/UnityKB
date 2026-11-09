@@ -117,7 +117,7 @@ def test_agent_skill_manifest_invalid_metadata(vault):
 
 def test_agent_skill_manifest_is_not_global_markdown_name_exception(vault):
     write(vault, "domain/SKILL.md", "# Invalid placement")
-    write(vault, ".agents/skills/unitydb-tech-source-import/OTHER.md", "# Invalid name")
+    write(vault, ".agents/skills/OTHER.md", "# Invalid name outside a skill folder")
     assert len(errors(vault, "S2")) == 2
 
 
