@@ -70,6 +70,36 @@ def test_s2_version_folder_and_ignored_cache(vault):
     assert errors(vault, "S8") == []
 
 
+def test_agent_skill_manifest_valid(vault):
+    write(vault, ".agents/skills/unitydb-tech-source-import/SKILL.md", """
+        ---
+        name: unitydb-tech-source-import
+        description: Use when importing a GitHub reference sample into a UnityKB technology folder.
+        ---
+        # Skill
+        Source review only.
+    """)
+    assert errors(vault, "S2") == []
+    assert errors(vault, "S4") == []
+
+
+def test_agent_skill_manifest_invalid_metadata(vault):
+    write(vault, ".agents/skills/unitydb-tech-source-import/SKILL.md", """
+        ---
+        name: wrong-name
+        description: ""
+        ---
+        # Skill
+    """)
+    assert len(errors(vault, "S4")) == 2
+
+
+def test_agent_skill_manifest_is_not_global_markdown_name_exception(vault):
+    write(vault, "domain/SKILL.md", "# Invalid placement")
+    write(vault, ".agents/skills/unitydb-tech-source-import/OTHER.md", "# Invalid name")
+    assert len(errors(vault, "S2")) == 2
+
+
 def test_s3_relative_markdown_link(vault):
     write(vault, "domain/ood/note.md", "[仕様](../../meta/unity-spec.md)\n")
     assert errors(vault, "S3") == []

@@ -24,6 +24,7 @@
 - `temp/`の内容を勝手に削除・永続化しない。重要な判断や測定結果は恒久的ノートへ昇格を提案する。
 - GitHub Private Repository `DarumaPPAP/UnityKB` を必須のリモートとして扱う。初回Push済み・Private・Actions成功の確認なしに導入完了と報告しない。
 - 規範の変更は差分を説明し、原則Branch/PRでレビューを提案する。自動Merge、Force Push、既存ノートへの大量上書きは禁止。
+- 外部技術Sampleの取込・更新は[unitydb-tech-source-import](.agents/skills/unitydb-tech-source-import/SKILL.md)を参照する。Skillは実行手順であり、リポジトリへの書込権限やMerge権限を付与しない。
 
 ## 検証と報告
 
