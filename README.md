@@ -53,7 +53,7 @@ GitHubのActionsタブで`UnityKB Validation`が成功していることを確�
 
 新しい技術知識は`inbox/`→`domain/`、共通の個人規約は[`development/`](development/README.md)へ整理。UnityAgentの規約は外部リンクだけでなく本文をローカル配置しており、参照用文書と採用候補を区別します。Version固有の変更・不具合だけ`domain/version/<major.minor>/`に分類します。汎用知識には`unity_versions`を付けません。Version付き公式ドキュメントURLはあくまで出典の追跡用です。正本は重複させません。
 
-外部GitHubの参考ソースコードを`domain/`以下の**`tech/<技術名>/source/`限定**で登録する場合は、[unitydb-tech-source-import](.agents/skills/unitydb-tech-source-import/SKILL.md)を利用します。`.agents/skills/`はAgent Skillsのプロジェクト共有パスです。Skillを登録しただけでは外部コードの取込や動作検証は実行されません。
+外部GitHubの参考ソースコードを`domain/`以下の**`tech/<技術名>/source/`限定**で登録する場合は、[unitydb-tech-source](.agents/skills/unitydb-tech-source/SKILL.md)を利用します。`.agents/skills/`はAgent Skillsのプロジェクト共有パスです。Skillを登録しただけでは外部コードの取込や動作検証は実行されません。
 
 ```powershell
 # 通常はまず差分と検査
