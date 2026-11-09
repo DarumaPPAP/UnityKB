@@ -90,7 +90,7 @@ Variable Rate Shading（Fragment Shading Rate）は、画面領域ごとのFragm
 | --- | --- |
 | 上流Source Revision特定 | 確認済み（Git Commit固定） |
 | 上流Sourceの静的確認 | 対象実装の存在と参照関係を確認 |
-| ファイル内容と上流Git Blobの一致 | 取込後に確認 |
+| ファイル内容と上流Git Blobの一致 | 上流の9ファイルすべて照合済み（Git Blob SHA一致） |
 | Unity Compile / Editor / Player | 未実施 |
 | 対象実機でのVRS対応確認 | 未実施 |
 | Frame Debugger / GPU Profiler比較 | 未実施 |
