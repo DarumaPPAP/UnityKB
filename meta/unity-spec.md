@@ -1,6 +1,6 @@
 ---
 title: "UnityKB システム仕様"
-document_version: "1.2.1"
+document_version: "1.2.2"
 type: standard
 status: reviewed
 created: 2026-11-05
@@ -11,7 +11,7 @@ tags:
   - specification
 ---
 
-# UnityKB システム仕様 v1.2.1
+# UnityKB システム仕様 v1.2.2
 
 UnityKBの構造・分類・運用の規範。決定の経緯は [ADR 0001](decisions/0001-initial-structure.md)、導入手順と受け入れ確認は [rollout-plan](rollout-plan.md) を参照する。仕様の本文には継続的に有効なルールを記し、特定日付のリリース状況・一次資料は履歴および参考資料として分離する。
 
@@ -316,6 +316,7 @@ tested_editor_versions: []
 
 ## 結論・適用条件
 ## 仕組み
+## 効果
 ## 公式に確認できた事実
 ## 推測・未確認事項
 ## 実装上の注意・失敗条件
@@ -634,5 +635,6 @@ Thumbs.db
 | 1.0.0 | 2026-11-05 | 最終設計版。S3/S4/S6の過検出・非対応形式を修正。YAML/Markdown検証の実装方針を明確化。Git Stage対象の限定と未適用状態の区別を追加。 |
 | 1.1.0 | 2026-11-05 | Gitと初回Commitを必須化。 |
 | 1.2.0 | 2026-11-05 | GitHub Private Remote、CI、S10、Web作成済みRepositoryからの導入を必須化。 |
+| 1.2.2 | 2026-11-09 | 技術解説の「仕組み」の直後に「効果」を加え、技術資料の登録Skillの方針と整合。 |
 
 > **適用メモ：** 本書の配布ファイル名は`UnityKB_システム仕様書.md`。Vaultへの配置名は構造規則に従って`meta/unity-spec.md`とする。GitHub Private Repositoryは作成済み。初期実装PRのMerge、WindowsへのClone、Obsidian操作、CI成功は別途確認する。

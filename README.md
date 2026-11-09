@@ -53,7 +53,20 @@ GitHubのActionsタブで`UnityKB Validation`が成功していることを確�
 
 新しい技術知識は`inbox/`→`domain/`、共通の個人規約は[`development/`](development/README.md)へ整理。UnityAgentの規約は外部リンクだけでなく本文をローカル配置しており、参照用文書と採用候補を区別します。Version固有の変更・不具合だけ`domain/version/<major.minor>/`に分類します。汎用知識には`unity_versions`を付けません。Version付き公式ドキュメントURLはあくまで出典の追跡用です。正本は重複させません。
 
-外部GitHubの参考ソースコードを`domain/`以下の**`tech/<技術名>/source/`限定**で登録する場合は、[unitydb-tech-source](.agents/skills/unitydb-tech-source/SKILL.md)を利用します。`.agents/skills/`はAgent Skillsのプロジェクト共有パスです。Skillを登録しただけでは外部コードの取込や動作検証は実行されません。
+## Agent Skills
+
+`.agents/skills/<skill-name>/SKILL.md` に作業手順を配置しています。SkillはAgent向けの指示であり、スクリプトによる自動収集・自動同期・編集権限の付与ではありません。
+
+| Skill | 担当 |
+| --- | --- |
+| [unitydb-entry](.agents/skills/unitydb-entry/SKILL.md) | 技術資料から知識ノートを新規登録・更新 |
+| [unitydb-evidence-review](.agents/skills/unitydb-evidence-review/SKILL.md) | 技術的主張の根拠と検証状態を監査（原則読み取り） |
+| [unitydb-overlapping-check](.agents/skills/unitydb-overlapping-check/SKILL.md) | ノート間の重複・矛盾・陳腐化候補を検出（原則読み取り） |
+| [unitydb-release-diff](.agents/skills/unitydb-release-diff/SKILL.md) | Editor/PackageのVersion差分と移行影響を調査 |
+| [unitydb-result-record](.agents/skills/unitydb-result-record/SKILL.md) | 実験・Profiler・Benchmarkの条件と結果を記録 |
+| [unitydb-tech-source](.agents/skills/unitydb-tech-source/SKILL.md) | `domain/**/tech/<技術名>/source/` の外部Reference Source取込 |
+
+資料の解説は`entry`、元コードの複製は`tech-source`で分離し、測定されていない性能値は`result-record`で作成しません。レビューSkillの結果を自動的に`status: reviewed`や実機検証済みへ昇格させません。変更時は対象ファイルの差分とValidator/CIを確認し、**明示された承認なくMergeしません**。
 
 ```powershell
 # 通常はまず差分と検査
