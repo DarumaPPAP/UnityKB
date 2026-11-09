@@ -37,7 +37,7 @@ omitted_dependencies:
 validation:
   source_revision: pinned
   code_modification: none
-  upstream_git_blobs: verify_after_import
+  upstream_git_blobs: matched_for_all_9_copied_files
   unity_compile: not_run
   unity_editor: not_run
   player: not_run
