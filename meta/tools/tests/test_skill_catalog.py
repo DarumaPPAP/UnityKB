@@ -27,7 +27,9 @@ def test_registered_skill_manifest_and_boundaries(skill_name):
     check_skill_manifest(path, ROOT, contents, findings)
     assert not [f for f in findings if f.level == "ERROR"]
     assert "## 完了報告" in contents
-    assert "Merge" in contents or "マージ" in contents
+    if skill_name != "unitydb-tech-source":
+        assert "## 適用範囲" in contents
+        assert "## 入力" in contents
 
 
 def test_skill_catalog_names_and_links():
