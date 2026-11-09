@@ -392,6 +392,19 @@ def check_github(root: Path, findings: list[Finding], *, bootstrap: bool = False
     if not remote_sha or local.returncode or remote_sha != local.stdout.strip():
         append(findings, "S10", "ERROR", ".", f"ローカル{GITHUB_BRANCH}とGitHubの{GITHUB_BRANCH}が一致しません（未Push/未Pull/分岐の可能性）")
 
+def is_tech_source_path(relative: Path) -> bool:
+    """domain/.../tech/<技術>/source/以下だけを技術Sampleの保存場所とする。"""
+    parts = relative.parts
+    if len(parts) < 4 or parts[0] != "domain":
+        return False
+    return any(
+        parts[i] == "tech"
+        and FOLDER_NAME.fullmatch(parts[i + 1]) is not None
+        and parts[i + 2] == "source"
+        for i in range(1, len(parts) - 2)
+    )
+
+
 def validate(root: Path, *, pre_commit: bool = False, verify_remote: bool = False) -> list[Finding]:
     root = root.resolve()
     findings: list[Finding] = []
@@ -408,6 +421,9 @@ def validate(root: Path, *, pre_commit: bool = False, verify_remote: bool = Fals
         if path.is_dir():
             if rel.parts in ((".obsidian",), (".github",), (".agents",)):
                 continue
+            if path.name == "source" and rel.parts[0] == "domain" and not is_tech_source_path(rel):
+                append(findings, "S2", "ERROR", rel.as_posix(),
+                       "技術Sourceはdomain/.../tech/<技術名>/source/に配置してください")
             if not (FOLDER_NAME.fullmatch(path.name) or VERSION_FOLDER.fullmatch(path.name)):
                 append(findings, "S2", "ERROR", rel.as_posix(), "フォルダ名はkebab-caseまたはVersion系統形式にしてください")
         elif path.suffix.lower() == ".md":

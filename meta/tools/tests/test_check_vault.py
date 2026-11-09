@@ -100,6 +100,34 @@ def test_agent_skill_manifest_is_not_global_markdown_name_exception(vault):
     assert len(errors(vault, "S2")) == 2
 
 
+def test_tech_source_location_valid(vault):
+    write(vault, "domain/rendering/tech/sample-tech/sample-tech.md", """
+        ---
+        type: explanation
+        status: draft
+        ---
+        # Sample technology
+    """)
+    write(vault, "domain/rendering/tech/sample-tech/source/sample-repository/Assets/Scripts/SampleFeature.cs", "// sample")
+    write(vault, "domain/tech/another-tech/source/another-repository/Assets/source/example.txt", "example")
+    assert errors(vault, "S2") == []
+
+
+@pytest.mark.parametrize("path", [
+    "domain/rendering/sample-tech/source/SampleFeature.cs",
+    "domain/rendering/tech/source/SampleFeature.cs",
+    "domain/rendering/tech/sample-tech/extra/source/SampleFeature.cs",
+])
+def test_tech_source_location_rejected(vault, path):
+    write(vault, path, "// sample")
+    assert len(errors(vault, "S2")) == 1
+
+
+def test_skill_source_condition_is_not_global_outside_domain(vault):
+    write(vault, "meta/source/example.txt", "metadata")
+    assert errors(vault, "S2") == []
+
+
 def test_s3_relative_markdown_link(vault):
     write(vault, "domain/ood/note.md", "[仕様](../../meta/unity-spec.md)\n")
     assert errors(vault, "S3") == []
