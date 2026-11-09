@@ -23,6 +23,7 @@ GITHUB_REPO = "DarumaPPAP/UnityKB"
 GITHUB_BRANCH = "main"
 FILE_NAME = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*\.md$")
 FOLDER_NAME = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+SKILL_NAME = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 RELEASE_LINE = re.compile(r"^\d{4}\.\d+$")
 EDITOR_VERSION = re.compile(r"^\d{4}\.\d+\.\d+(?:[abfcp]\d+|x)(?:-[A-Za-z0-9][A-Za-z0-9._-]*)?$")
 VERSION_FOLDER = re.compile(r"^\d{4}\.\d+$")
@@ -117,6 +118,40 @@ def check_version_string(value: object, node: yaml.Node | None, regex: re.Patter
         append(findings, rule, "ERROR", name, f"{key}: Version文字列の形式が不正です（{value!r}）")
     elif not check_double_quote(node):
         append(findings, rule, "ERROR", name, f"{key}: Version文字列はYAMLでダブルクォートしてください")
+
+
+def is_skill_manifest(relative: Path) -> bool:
+    return (
+        len(relative.parts) == 4
+        and relative.parts[:2] == (".agents", "skills")
+        and relative.name == "SKILL.md"
+    )
+
+
+def is_skill_resource(relative: Path) -> bool:
+    """Skillの任意リソース。標準のreferences/REFERENCE.md等を許容する。"""
+    return len(relative.parts) >= 4 and relative.parts[:2] == (".agents", "skills")
+
+
+def check_skill_manifest(path: Path, root: Path, contents: str, findings: list[Finding]) -> None:
+    """Agent Skills仕様の必須メタデータを検査する。技術ノートとは別契約。"""
+    relative = path.relative_to(root)
+    name = relative.as_posix()
+    data, _, _ = frontmatter(contents, name, findings)
+    if data is None:
+        append(findings, "S4", "ERROR", name, "SKILL.mdにはYAML frontmatterが必要です")
+        return
+    skill_name = data.get("name")
+    if (
+        not isinstance(skill_name, str)
+        or len(skill_name) > 64
+        or not SKILL_NAME.fullmatch(skill_name)
+        or skill_name != relative.parent.name
+    ):
+        append(findings, "S4", "ERROR", name, "Skill nameは親フォルダ名と一致する1〜64文字のkebab-caseにしてください")
+    description = data.get("description")
+    if not isinstance(description, str) or not description.strip() or len(description) > 1024:
+        append(findings, "S4", "ERROR", name, "Skill descriptionは1〜1024文字の説明文が必要です")
 
 
 def check_note_properties(path: Path, root: Path, contents: str, findings: list[Finding]) -> None:
@@ -362,6 +397,19 @@ def check_github(root: Path, findings: list[Finding], *, bootstrap: bool = False
     if not remote_sha or local.returncode or remote_sha != local.stdout.strip():
         append(findings, "S10", "ERROR", ".", f"ローカル{GITHUB_BRANCH}とGitHubの{GITHUB_BRANCH}が一致しません（未Push/未Pull/分岐の可能性）")
 
+def is_tech_source_path(relative: Path) -> bool:
+    """domain/.../tech/<技術>/source/以下だけを技術Sampleの保存場所とする。"""
+    parts = relative.parts
+    if len(parts) < 4 or parts[0] != "domain":
+        return False
+    return any(
+        parts[i] == "tech"
+        and FOLDER_NAME.fullmatch(parts[i + 1]) is not None
+        and parts[i + 2] == "source"
+        for i in range(1, len(parts) - 2)
+    )
+
+
 def validate(root: Path, *, pre_commit: bool = False, verify_remote: bool = False) -> list[Finding]:
     root = root.resolve()
     findings: list[Finding] = []
@@ -376,19 +424,35 @@ def validate(root: Path, *, pre_commit: bool = False, verify_remote: bool = Fals
             append(findings, "S2", "WARN", rel.as_posix(), "シンボリックリンクの実体は通常の分類検査対象外です")
             continue
         if path.is_dir():
-            if rel.parts in ((".obsidian",), (".github",)):
+            if rel.parts in ((".obsidian",), (".github",), (".agents",)):
+                continue
+            if path.name == "source" and rel.parts[0] == "domain" and not is_tech_source_path(rel):
+                append(findings, "S2", "ERROR", rel.as_posix(),
+                       "技術Sourceはdomain/.../tech/<技術名>/source/に配置してください")
+            if is_tech_source_path(rel) or is_skill_resource(rel):
+                # 外部SourceとSkillの任意リソースは原来のディレクトリ名を維持する。
                 continue
             if not (FOLDER_NAME.fullmatch(path.name) or VERSION_FOLDER.fullmatch(path.name)):
                 append(findings, "S2", "ERROR", rel.as_posix(), "フォルダ名はkebab-caseまたはVersion系統形式にしてください")
         elif path.suffix.lower() == ".md":
-            if path.name not in ("README.md", "AGENTS.md") and not FILE_NAME.fullmatch(path.name):
+            if is_tech_source_path(rel):
+                # LICENSE.md / README.md 等は技術ノートではなく上流の原文。
+                # frontmatterやノート命名、Vault内リンクを強制しない。
+                continue
+            if is_skill_resource(rel) and not is_skill_manifest(rel):
+                # references/REFERENCE.md 等はSkillリソース。技術ノート規約は適用しない。
+                continue
+            if path.name not in ("README.md", "AGENTS.md") and not is_skill_manifest(rel) and not FILE_NAME.fullmatch(path.name):
                 append(findings, "S2", "ERROR", rel.as_posix(), "Markdownのファイル名がkebab-caseではありません")
             try:
                 content = path.read_text(encoding="utf-8-sig")
             except (UnicodeError, OSError) as ex:
                 append(findings, "S4", "ERROR", rel.as_posix(), f"Markdownを読み込めません: {ex}")
                 continue
-            check_note_properties(path, root, content, findings)
+            if is_skill_manifest(rel):
+                check_skill_manifest(path, root, content, findings)
+            else:
+                check_note_properties(path, root, content, findings)
             check_links(path, root, content, findings)
     check_git(root, findings, pre_commit=pre_commit)
     # Git Rootが有効な場合のみGitHub remoteを検査。S9の診断エラーとは分離する。

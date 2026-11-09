@@ -1,0 +1,46 @@
+repository: https://github.com/Unity-Technologies/shading-rate-demo
+commit: ebde504c328f7cf4668f10460c19d9aab82ce8da
+captured_at: "2026-11-09"
+original_editor_version: "6000.1.4f1"
+original_render_pipeline: urp
+original_urp_package_version: "17.1.0"
+license: Unity Companion License v1.4
+license_file: LICENSE.md
+license_terms_file: UNITY-COMPANION-LICENSE-v1.4.md
+source_type: upstream_reference_snapshot
+imported_paths:
+  - Assets/ShadingRate/ShadingRateFeature.cs
+  - Assets/ShadingRate/ShadingRateFeature.cs.meta
+  - Assets/Resources/Shaders/GenerateVRS.shadergraph
+  - Assets/Resources/Shaders/GenerateVRS.shadergraph.meta
+  - Assets/Resources/Shaders/DebugVRS.shader
+  - Assets/Resources/Shaders/DebugVRS.shader.meta
+  - Assets/ShadingRate/Volumetrics/VolumetricFogRendererFeature.cs
+  - Assets/ShadingRate/Volumetrics/VolumetricFogRendererFeature.cs.meta
+upstream_git_blob_shas:
+  Assets/ShadingRate/ShadingRateFeature.cs: d80567d1fc875e23085100412adbb31bce52c514
+  Assets/ShadingRate/ShadingRateFeature.cs.meta: 87cefc88150c2004330bbdbd6bde200476df1a58
+  Assets/Resources/Shaders/GenerateVRS.shadergraph: 6de3b409430d6d2501a712e688826b063d8e3d09
+  Assets/Resources/Shaders/GenerateVRS.shadergraph.meta: aae4c8039e7b072a3ffc952c87177de0ece43347
+  Assets/Resources/Shaders/DebugVRS.shader: 5931455c3492991e4d2f3717a3c8b8e66d8f1a9b
+  Assets/Resources/Shaders/DebugVRS.shader.meta: dad4bcd66bdda9c9cdb905961f56afb9f67059f1
+  Assets/ShadingRate/Volumetrics/VolumetricFogRendererFeature.cs: 24f22c9b49d71c7454e7d410267aa3faf2a28ec4
+  Assets/ShadingRate/Volumetrics/VolumetricFogRendererFeature.cs.meta: 0c503b68313dd6e9a9d31613fb1642e1b7f2fd26
+omitted_dependencies:
+  - Assets/Scenes/ShadingRateSample.unity
+  - Assets/Settings/Renderer.asset
+  - Assets/ShadingRate/UITexture.png
+  - Assets/ShadingRate/Volumetrics/VolumetricFogVolumeComponent.cs
+  - Assets/ShadingRate/Volumetrics/VolumetricFog_Graph.shadergraph
+  - Assets/ShadingRate/Volumetrics/Volumetrics.hlsl
+  - Volumetrics materials and other referenced textures
+validation:
+  source_revision: pinned
+  code_modification: none
+  upstream_git_blobs: matched_for_all_9_copied_files
+  unity_compile: not_run
+  unity_editor: not_run
+  player: not_run
+  device: not_run
+  performance: not_run
+  completeness: reference_only_not_standalone

@@ -70,6 +70,91 @@ def test_s2_version_folder_and_ignored_cache(vault):
     assert errors(vault, "S8") == []
 
 
+def test_agent_skill_manifest_valid(vault):
+    write(vault, ".agents/skills/unitydb-tech-source-import/SKILL.md", """
+        ---
+        name: unitydb-tech-source-import
+        description: Use when importing a GitHub reference sample into a UnityKB technology folder.
+        ---
+        # Skill
+        Source review only.
+    """)
+    assert errors(vault, "S2") == []
+    assert errors(vault, "S4") == []
+
+
+def test_agent_skill_reference_resource_can_have_standard_name(vault):
+    write(vault, ".agents/skills/unitydb-tech-source-import/SKILL.md", """
+        ---
+        name: unitydb-tech-source-import
+        description: Import reference source under tech directories.
+        ---
+        # Skill
+        See reference.
+    """)
+    write(vault, ".agents/skills/unitydb-tech-source-import/references/REFERENCE.md", """
+        # Reference
+        External resources are stored separately.
+    """)
+    write(vault, ".agents/skills/unitydb-tech-source-import/assets/SampleAsset.md", """
+        # Asset
+        Auxiliary note, not a UnityKB domain note.
+    """)
+    assert errors(vault, "S2") == []
+    assert errors(vault, "S4") == []
+
+
+def test_agent_skill_manifest_invalid_metadata(vault):
+    write(vault, ".agents/skills/unitydb-tech-source-import/SKILL.md", """
+        ---
+        name: wrong-name
+        description: ""
+        ---
+        # Skill
+    """)
+    assert len(errors(vault, "S4")) == 2
+
+
+def test_agent_skill_manifest_is_not_global_markdown_name_exception(vault):
+    write(vault, "domain/SKILL.md", "# Invalid placement")
+    write(vault, ".agents/skills/OTHER.md", "# Invalid name outside a skill folder")
+    assert len(errors(vault, "S2")) == 2
+
+
+def test_tech_source_location_valid(vault):
+    write(vault, "domain/rendering/tech/sample-tech/sample-tech.md", """
+        ---
+        type: explanation
+        status: draft
+        ---
+        # Sample technology
+    """)
+    write(vault, "domain/rendering/tech/sample-tech/source/sample-repository/Assets/Scripts/SampleFeature.cs", "// sample")
+    write(vault, "domain/tech/another-tech/source/another-repository/Assets/source/example.txt", "example")
+    write(vault, "domain/rendering/tech/sample-tech/source/sample-repository/LICENSE.md", """
+        License text
+        [Upstream link](missing-in-local-vault.md)
+    """)
+    assert errors(vault, "S2") == []
+    assert errors(vault, "S3") == []
+    assert errors(vault, "S4") == []
+
+
+@pytest.mark.parametrize("path", [
+    "domain/rendering/sample-tech/source/SampleFeature.cs",
+    "domain/rendering/tech/source/SampleFeature.cs",
+    "domain/rendering/tech/sample-tech/extra/source/SampleFeature.cs",
+])
+def test_tech_source_location_rejected(vault, path):
+    write(vault, path, "// sample")
+    assert len(errors(vault, "S2")) == 1
+
+
+def test_skill_source_condition_is_not_global_outside_domain(vault):
+    write(vault, "meta/source/example.txt", "metadata")
+    assert errors(vault, "S2") == []
+
+
 def test_s3_relative_markdown_link(vault):
     write(vault, "domain/ood/note.md", "[仕様](../../meta/unity-spec.md)\n")
     assert errors(vault, "S3") == []
