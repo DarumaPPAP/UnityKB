@@ -1,5 +1,5 @@
 ---
-name: unitydb-tech-source-import
+name: unitydb-tech-source
 description: UnityKBのdomain配下にあるtech/<技術名>/フォルダ限定で、外部Sample Codeの登録・更新を支援するSkill。GitHub等の参照ソースの選定、Commit固定、ライセンス、依存関係、出典記録、検証とPR作成が必要なときに使う。tech以外へのSource登録や一般的なコード実装には使用しない。
 ---
 

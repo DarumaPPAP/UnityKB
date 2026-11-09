@@ -71,9 +71,9 @@ def test_s2_version_folder_and_ignored_cache(vault):
 
 
 def test_agent_skill_manifest_valid(vault):
-    write(vault, ".agents/skills/unitydb-tech-source-import/SKILL.md", """
+    write(vault, ".agents/skills/unitydb-tech-source/SKILL.md", """
         ---
-        name: unitydb-tech-source-import
+        name: unitydb-tech-source
         description: Use when importing a GitHub reference sample into a UnityKB technology folder.
         ---
         # Skill
@@ -84,19 +84,19 @@ def test_agent_skill_manifest_valid(vault):
 
 
 def test_agent_skill_reference_resource_can_have_standard_name(vault):
-    write(vault, ".agents/skills/unitydb-tech-source-import/SKILL.md", """
+    write(vault, ".agents/skills/unitydb-tech-source/SKILL.md", """
         ---
-        name: unitydb-tech-source-import
+        name: unitydb-tech-source
         description: Import reference source under tech directories.
         ---
         # Skill
         See reference.
     """)
-    write(vault, ".agents/skills/unitydb-tech-source-import/references/REFERENCE.md", """
+    write(vault, ".agents/skills/unitydb-tech-source/references/REFERENCE.md", """
         # Reference
         External resources are stored separately.
     """)
-    write(vault, ".agents/skills/unitydb-tech-source-import/assets/SampleAsset.md", """
+    write(vault, ".agents/skills/unitydb-tech-source/assets/SampleAsset.md", """
         # Asset
         Auxiliary note, not a UnityKB domain note.
     """)
@@ -105,7 +105,7 @@ def test_agent_skill_reference_resource_can_have_standard_name(vault):
 
 
 def test_agent_skill_manifest_invalid_metadata(vault):
-    write(vault, ".agents/skills/unitydb-tech-source-import/SKILL.md", """
+    write(vault, ".agents/skills/unitydb-tech-source/SKILL.md", """
         ---
         name: wrong-name
         description: ""

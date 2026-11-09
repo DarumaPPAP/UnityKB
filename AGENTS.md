@@ -24,7 +24,10 @@
 - `temp/`の内容を勝手に削除・永続化しない。重要な判断や測定結果は恒久的ノートへ昇格を提案する。
 - GitHub Private Repository `DarumaPPAP/UnityKB` を必須のリモートとして扱う。初回Push済み・Private・Actions成功の確認なしに導入完了と報告しない。
 - 規範の変更は差分を説明し、原則Branch/PRでレビューを提案する。自動Merge、Force Push、既存ノートへの大量上書きは禁止。
-- **`domain/**/tech/<技術名>/`直下の技術フォルダに限定して**外部Sample Sourceの取込・更新を行う場合は[unitydb-tech-source-import](.agents/skills/unitydb-tech-source-import/SKILL.md)を参照する。`tech`外へのSource登録はこのSkillの対象外。Skillは実行手順であり、リポジトリへの書込権限やMerge権限を付与しない。
+- **資料を技術ノートへ登録・更新する場合**は[unitydb-entry](.agents/skills/unitydb-entry/SKILL.md)。第三者の実ファイルを`tech/<技術名>/source/`へ保存する場合だけ[unitydb-tech-source](.agents/skills/unitydb-tech-source/SKILL.md)を使う。
+- **技術的主張の根拠を監査する場合**は[unitydb-evidence-review](.agents/skills/unitydb-evidence-review/SKILL.md)。**既存ノート間の重複・矛盾・陳腐化を調べる場合**は[unitydb-overlapping-check](.agents/skills/unitydb-overlapping-check/SKILL.md)。
+- **Unity/PackageのVersion差分を調べる場合**は[unitydb-release-diff](.agents/skills/unitydb-release-diff/SKILL.md)。**実測・Benchmarkの再現条件と結果を記録する場合**は[unitydb-result-record](.agents/skills/unitydb-result-record/SKILL.md)。
+- すべてのSkillは作業手順であり、リポジトリへの書込・Unity実行・Merge権限を付与しない。1件の依頼でも主担当のSkillを優先し、必要時だけ別Skillへ引き継ぐ。
 
 ## 検証と報告
 
