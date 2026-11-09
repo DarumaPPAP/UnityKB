@@ -424,9 +424,16 @@ def validate(root: Path, *, pre_commit: bool = False, verify_remote: bool = Fals
             if path.name == "source" and rel.parts[0] == "domain" and not is_tech_source_path(rel):
                 append(findings, "S2", "ERROR", rel.as_posix(),
                        "技術Sourceはdomain/.../tech/<技術名>/source/に配置してください")
+            if is_tech_source_path(rel):
+                # 取り込んだ第三者Sourceは上流ディレクトリ名を変更しない。
+                continue
             if not (FOLDER_NAME.fullmatch(path.name) or VERSION_FOLDER.fullmatch(path.name)):
                 append(findings, "S2", "ERROR", rel.as_posix(), "フォルダ名はkebab-caseまたはVersion系統形式にしてください")
         elif path.suffix.lower() == ".md":
+            if is_tech_source_path(rel):
+                # LICENSE.md / README.md 等は技術ノートではなく上流の原文。
+                # frontmatterやノート命名、Vault内リンクを強制しない。
+                continue
             if path.name not in ("README.md", "AGENTS.md") and not is_skill_manifest(rel) and not FILE_NAME.fullmatch(path.name):
                 append(findings, "S2", "ERROR", rel.as_posix(), "Markdownのファイル名がkebab-caseではありません")
             try:

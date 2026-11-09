@@ -110,7 +110,13 @@ def test_tech_source_location_valid(vault):
     """)
     write(vault, "domain/rendering/tech/sample-tech/source/sample-repository/Assets/Scripts/SampleFeature.cs", "// sample")
     write(vault, "domain/tech/another-tech/source/another-repository/Assets/source/example.txt", "example")
+    write(vault, "domain/rendering/tech/sample-tech/source/sample-repository/LICENSE.md", """
+        License text
+        [Upstream link](missing-in-local-vault.md)
+    """)
     assert errors(vault, "S2") == []
+    assert errors(vault, "S3") == []
+    assert errors(vault, "S4") == []
 
 
 @pytest.mark.parametrize("path", [
