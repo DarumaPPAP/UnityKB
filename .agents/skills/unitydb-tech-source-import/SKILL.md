@@ -35,7 +35,7 @@ description: UnityKBのdomain配下にあるtech/<技術名>/フォルダ限定�
 4. **固定と権利確認**: 上流の完全Commit SHAを取得し、対象ファイルの内容が固定Revisionと一致することを確認する。LICENSE、NOTICE、ファイル別権利表示、第三者の利用条件を確認する。コピー・再配布条件が不明または満たせない場合はSourceをコピーせずURLとCommitの参照だけを記録する。
 5. **配置**: 既存`<技術名>.md`を正本として維持し、Sourceは`source/<参照リポジトリ>/`へ上流の相対パスをできるだけ維持して配置する。別のSource提供元は別フォルダに分離する。技術ノートにコード全体を重複転載しない。
 6. **出典の記録**: 各取込元の`source-info.yaml`に`repository`、`commit`、`license`、`license_file`、`imported_paths`、`captured_at`、`validation`を記録する。元の著作権表示と必要なLicense文書を保持する。元コードを改変する場合は差分を明示する。
-7. **ノート連携**: `<技術名>.md`にSourceの役割、リンク、用途、依存・制約、検証状態を簡潔に記録する。汎用ノートに`unity_versions`を付けず、Sample固有のUnity/Package VersionはSample側の条件として記録する。
+7. **ノート連携**: `<技術名>.md`を新設・更新するときは、読者が効果をすぐ判断できるように**「仕組み」の直後に「効果」セクション**を置く。何が改善・実現できるか、効く条件、効かない条件、副作用、確認する計測指標を簡潔に示す。性能値は出典報告と実測を明確に区別し、根拠のない改善率を作らない。続けてSourceの役割、リンク、用途、依存・制約、検証状態を記録する。汎用ノートに`unity_versions`を付けず、Sample固有のUnity/Package VersionはSample側の条件として記録する。
 8. **差分・検証**: 既存ファイルを無断上書きしない。元Commitとの差分、必要なファイルの網羅性、License、`git diff --check`、`python meta/tools/check_vault.py`、`python -m pytest -q meta/tools/tests`を確認する。Compile/Editor/Player/実機/Performanceは実施したものだけ記録し、未実施は`not_run`とする。
 9. **提出**: 認可されたBranch/PR操作だけを行い、取込ファイル、完全Commit SHA、License、検証結果、未検証条件を報告する。**明示された承認なくMergeしない。Force Pushしない。**
 

@@ -31,6 +31,33 @@ Variable Rate Shading（Fragment Shading Rate）は、画面領域ごとのFragm
 
 対象APIの詳細は[Unity公式実装ガイド](https://docs.unity.cn/6000.7/Documentation/Manual/urp/variable-rate-shading-implementation.html)を参照する。Unity 6のリリース系統ごとに実装API・サポート状況を再確認すること。
 
+## 効果（どの負荷を減らせるか）
+
+**主目的は、対象Render PassにおけるFragment/Pixel Shaderの実行負荷を減らし、GPUの描画時間を短縮すること。** 特に画素単位のシェーディングが重い処理で効果が見込める。VRSはCPUやジオメトリの削減機構ではない。
+
+| 対象 | 期待される効果・限界 |
+| --- | --- |
+| **Fragment Shader実行負荷** | 対応領域でシェーディング頻度を下げる。シェーディング計算が支配的なPassではGPU時間の削減につながり得る |
+| **対象PassのGPU Time** | Pixel/Fragment Shaderがボトルネックの場合に短縮の可能性がある。SRI生成・変換・参照の追加コストを差し引いて評価する |
+| **Frame全体のGPU Time** | 対象PassがFrameの大きな割合を占める場合に改善し得る。ほかのPassが支配的なら効果は限定的 |
+| **CPU Rendering / Draw Call / SetPass** | **直接減らさない**。CPU描画処理が律速の場合の主対策にはならない |
+| **Geometry / Vertex処理** | **直接減らさない**。Vertex数やRasterization対象のジオメトリ量は変わらない |
+| **描画品質** | 粗いRateによって細部や輪郭などが劣化する可能性がある。負荷削減と画質のトレードオフになる |
+
+### 上流Demoで報告された効果（UnityKBの実測ではない）
+
+[固定RevisionのREADME](https://github.com/Unity-Technologies/shading-rate-demo/blob/ebde504c328f7cf4668f10460c19d9aab82ce8da/README.md)には、GeForce RTX 3080 Ti（Laptop）における以下の計測値が記載されている。
+
+| Shading Rate | Volumetrics GPU Time | Frame全体のGPU Time |
+| --- | ---: | ---: |
+| Uniform 1×1（基準） | 約6.3 ms | 約11.3 ms |
+| Uniform 4×4 | 約0.5 ms | 約5.5 ms |
+| Motion-based | 約2.7 ms | 約7.5 ms |
+
+これは**上流の特定シーン・GPU・設定で報告された結果**であり、UnityKBでは再計測していない。全機種で同じ削減率になるという証拠ではない。また、例えば4×4のRateが16ピクセル分のシェーディングを共有しても、GPU Timeが16分の1になることを意味しない。
+
+**適用判断**：対応GPUで、Pixel Shader負荷の大きいPassが主要ボトルネックなら検証候補。まずGPU Profilerで対象PassとFrame全体を計測し、VRS有効／無効時のGPU Time・SRI関連Passの追加負荷・画質を同一条件で比較する。
+
 ## 参考Source Code
 
 - **原典**：[Unity-Technologies/shading-rate-demo](https://github.com/Unity-Technologies/shading-rate-demo)
@@ -52,9 +79,8 @@ Variable Rate Shading（Fragment Shading Rate）は、画面領域ごとのFragm
 
 - **Platform**：Unityの公式解説ではDX12対応Windows、VulkanのFragment Shading Rate対応Android、PS5、Xbox Series X|Sなどが挙げられる。その他の機種での動作を類推しない。特にSwitch、Switch 2、PS4への適用は個別確認が必要。
 - **Pipeline**：登録コードはURP Render Graphを前提とする。汎用VRSの知識と、本DemoのRenderer Feature固有の実装を混同しない。
-- **GPU負荷**：シェーディング計算が支配的な場合に効果が期待できる。一方、CPUのDraw/SetPass、Geometry、Bandwidthなど別のボトルネックが主因なら改善は限定的。
-- **画像品質**：細線、輪郭、文字、低速域の中心被写体では粗いShading Rateが目立つ可能性がある。
-- **出典の測定値**：上流READMEにはRTX 3080 Ti Laptopで、Volumetrics GPU Timeが1×1時約6.3ms、4×4時約0.5ms、Motion-based時約2.7msと記載されている。ただし計測条件の網羅性や別GPUへの再現性は未確認であり、UnityKB側の実測ではない。
+- **画像品質**：細線、輪郭、文字、低速域の中心被写体では粗いShading Rateが目立つ可能性がある。高解像度・高周波ディテールが重要な領域では視覚的な確認が必要。
+- **律速条件**：CPU、Vertex処理、Memory Bandwidthなどが主要因の場合、VRSの効果は限定的になり得る。
 
 既存の関連知識：[URP Render Graph](../../urp/pipeline/render-graph.md)、[Renderer Feature](../../urp/pipeline/renderer-features.md)。
 
