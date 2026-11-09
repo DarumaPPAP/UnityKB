@@ -4,7 +4,7 @@ document_version: "1.2.2"
 type: standard
 status: reviewed
 created: 2026-11-05
-updated: 2026-11-08
+updated: 2026-11-09
 project_root: "D:\\Knowledge\\UnityKB"
 tags:
   - unitykb
@@ -15,7 +15,7 @@ tags:
 
 UnityKBの構造・分類・運用の規範。決定の経緯は [ADR 0001](decisions/0001-initial-structure.md)、導入手順と受け入れ確認は [rollout-plan](rollout-plan.md) を参照する。仕様の本文には継続的に有効なルールを記し、特定日付のリリース状況・一次資料は履歴および参考資料として分離する。
 
-> **文書の状態**：本書は設計仕様の改訂版（v1.2）。`status: reviewed`は文書を見直したことを表し、Vaultへの実配置、GitHub接続、Obsidian設定、検証ツールの実装・実行が完了したことを意味しない。実環境への適用はRollout Planで判定する。
+> **文書の状態**：本書は設計仕様の改訂版（v1.2.2）。`status: reviewed`は文書を見直したことを表し、Vaultへの実配置、GitHub接続、Obsidian設定、検証ツールの実装・実行が完了したことを意味しない。実環境への適用はRollout Planで判定する。
 
 ## 1. 目的・成果物・基本方針
 
