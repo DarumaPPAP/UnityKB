@@ -1,7 +1,7 @@
 ---
 title: "Comment Review Checklist"
 type: standard
-status: draft
+status: reviewed
 source_checked: "2026-11-05"
 sources:
   - "https://github.com/DarumaPPAP/UnityAgent/blob/eb055f1df06dfeafecdc1e1538e3bf8b1ec397bd/docs/standards/COMMENT_REVIEW_CHECKLIST.md"
@@ -23,6 +23,10 @@ sources:
 8. `TODO`、`FIXME`、`WORKAROUND`の解除条件不足。
 
 ## Required Checks
+
+- [日本語コメント正本](japanese-code-comment-standards.md)に従い、対象Class・Method（private、Constructor、Unity Callbackを含む）の宣言直前に日本語XML `summary`があるか。ChatLLMの提示コードでも確認する。
+- `summary`が責務を簡潔に示し、不要な詳細タグや処理の復唱を増やしていないか。
+- すべてのXML `summary`で開始タグ・本文・終了タグが別々の行になっているか。1文でも1行にまとめていないか。
 
 - Unityライフサイクルと実行順の説明は正しいか。
 - EditorとPlayer、SceneViewとGame Cameraを混同していないか。

@@ -153,22 +153,34 @@ Inspector公開値には必要に応じて`[Tooltip]`を併用する。XML `summ
 [Serializable]
 public sealed class SampleRecord
 {
-	/// <summary>一覧内でこのレコードを識別する番号。</summary>
+	/// <summary>
+	/// 一覧内でこのレコードを識別する番号。
+	/// </summary>
 	[SerializeField] private int _recordNumber;
 
-	/// <summary>レコードの内容を説明する表示用文字列。</summary>
+	/// <summary>
+	/// レコードの内容を説明する表示用文字列。
+	/// </summary>
 	[SerializeField] private string _description;
 
-	/// <summary>このレコードが使用された回数。</summary>
+	/// <summary>
+	/// このレコードが使用された回数。
+	/// </summary>
 	[SerializeField] private int _usageCount;
 
-	/// <summary>レコードの分類に使うタグの一覧。</summary>
+	/// <summary>
+	/// レコードの分類に使うタグの一覧。
+	/// </summary>
 	[SerializeField] private string[] _tags;
 
-	/// <summary>一覧内でこのレコードを識別する番号。</summary>
+	/// <summary>
+	/// 一覧内でこのレコードを識別する番号。
+	/// </summary>
 	public int RecordNumber => _recordNumber;
 
-	/// <summary>このレコードが使用された回数。</summary>
+	/// <summary>
+	/// このレコードが使用された回数。
+	/// </summary>
 	public int UsageCount => _usageCount;
 }
 ```
