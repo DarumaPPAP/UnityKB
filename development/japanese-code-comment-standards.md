@@ -1,7 +1,7 @@
 ---
 title: "Japanese Code Comment Standards"
 type: standard
-status: draft
+status: reviewed
 source_checked: "2026-11-05"
 sources:
   - "https://github.com/DarumaPPAP/UnityAgent/blob/eb055f1df06dfeafecdc1e1538e3bf8b1ec397bd/docs/standards/JAPANESE_CODE_COMMENT_STANDARDS.md"
@@ -23,6 +23,14 @@ Unity、C#、ShaderLab、HLSL、Compute Shader向け日本語コメントの正�
 8. コメント追加を理由に公開API、シリアライズ、Shader Property、Keyword、Pass、RenderStateを変更しない。
 9. `TODO`、`FIXME`、`NOTE`、`WORKAROUND`には理由と解除条件または確認条件を書く。
 10. 同じ説明をクラス、メソッド、行コメントで重複させない。
+
+## Class・Methodの必須コメント（User Policy）
+
+- C#の新規実装・改修・提示するSample Codeでは、ClassおよびMethod（public / private等のアクセス修飾子を問わず、Constructor、Unity Lifecycle Callbackを含む）の宣言直前に日本語のXML `summary`を必須とする。Attributeがある場合はその直前に置く。
+- `summary`は責務・目的を必要十分な1文で示す。単純なMethodでも省略しないが、名前の復唱や処理手順の逐語説明は避ける。
+- `param`、`returns`、`remarks`等は契約・単位・制約など補足が必要な場合だけ追加する。SDS / CRFの全要素を機械的に強制しない。
+- 通常のField / Property / Local Variableや処理内部のコメントは既存の必要性基準に従う。Data型のメンバーは次節の必須規約に従う。
+- ChatLLMのチャット回答内のコード（断片を含む）にも、提示する宣言に対して同じ規約を適用する。既存改修では依頼範囲外のコメント変更を強制しない。明示的なコメント修正依頼では指定範囲を対象とする。
 
 ## Data型のメンバー（User Policy例外）
 
@@ -63,7 +71,7 @@ Data Class / Serializableな設定型 / ScriptableObject / DTO等、データ保
 - Level 1またはLevel 2を基本とし、通常1〜3行に収める。
 - コメント量の最大化ではなく、変更時の事故防止と保守性を目的とする。
 - public APIには、外部利用者へ必要な責務、前提条件、副作用、例外、寿命だけをXMLドキュメントで示す。
-- privateメソッドへ一律にXMLコメントを付けない。
+- Class・MethodのXML `summary`は上記必須規約に従う。private Methodでも省略しない。詳細タグや処理内コメントは必要な場合だけ付ける。
 - Unityライフサイクル、Pass実行順、リソース所有権と寿命、Read/Write関係、実機差、性能意図、座標空間、バグ回避を優先する。
 - 変数名、条件式、代入、getter、setterの復唱、未計測の効果、Unity内部実装の推測、Git履歴の代替コメントは禁止する。
 
