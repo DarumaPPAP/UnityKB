@@ -261,8 +261,16 @@ _defaultAntiAliasing = _cameraData.antialiasing;
 - Do not use `Task.Result`, `.Wait()` or `.GetAwaiter().GetResult()` as normal flow.
 - Use `throw;`, not `throw ex;`.
 - Do not swallow exceptions or use exceptions as ordinary control flow.
+- 予測可能な失敗（入力不正、検索結果なし、任意機能の非対応等）は、既存APIの状態確認、`TryParse` / `TryGetValue`等のTry API、明示的な戻り値で扱う。例外を発生させてcatchで分岐する設計にしない。
+- `try/catch`は禁止しない。ただし、捕捉対象と、その場所で実行できる具体的な回復・代替処理、または境界で必要な失敗通知・変換が明確な場合に限る。I/O、通信、外部API等の境界でも無条件にcatchしない。
+- 処理できない例外は捕捉せず上位へ伝播させる。空のcatch、ログ出力だけで処理を継続するcatch、原因を区別せず`default` / `null` / 0等を返して失敗を隠すcatchは禁止する。実装ミスや契約違反を任意機能の非対応として扱わない。
+- 例外を捕捉する必要がある場合は対象の例外型とtryの範囲を必要最小限にする。APIが提供する状態確認で十分なら、念のためのtry/catchや専用ラッパー、独自Result型を追加しない。
+- リソース解放のための`using` / `finally`は例外捕捉とは別の責務として扱う。状態の事前確認だけで競合や外部要因による失敗を完全に防げるとは仮定しない。既存APIの例外契約（非同期キャンセル等）も維持する。
+- Reviewでは「通常の制御フローに例外を使っていないか」「このcatchで具体的に何を処理できるか」を確認し、説明できないcatchは追加しない。例外構文が存在するだけで性能問題とは判断しない。
 - `BinaryFormatter` is prohibited.
 - Reflection, `dynamic`, `Activator`, `MethodInfo.Invoke` and runtime generic construction require IL2CPP/AOT/stripping review.
+
+例外処理規約の根拠（2026-12-09確認・ユーザー指定方針）: [Microsoft .NET 例外のベストプラクティス](https://learn.microsoft.com/ja-jp/dotnet/standard/exceptions/best-practices-for-exceptions)。参考: [Unity C#での例外処理（Zenn）](https://zenn.dev/ryuryu_game/articles/af16977920f361)、[try/catchの使用に関する議論（Reddit）](https://www.reddit.com/r/learnprogramming/comments/1qw9p7b/my_boss_says_trycatch_is_garbage_and_we_shouldnt/)。公式資料を根拠とし、記事・議論は参考扱いとする。
 
 ## Performance
 
