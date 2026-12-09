@@ -105,10 +105,28 @@ var color = renderGraph.CreateTexture(descriptor);
 ## XMLドキュメント
 
 - `summary`: 名前の言い換えではなく責務を書く。
+- XML `summary`は本文の長さにかかわらず、開始タグ・本文・終了タグを別々の行に記述する。1文の場合でも1行にまとめない。Class / Method / Field / Propertyなどの宣言種別を問わず、`summary`を記述するすべての箇所とChatLLMのSample Code・コード断片に適用する。
+
 - `param`: 値の意味、単位、座標空間、null許容、所有権を書く。
 - `returns`: 戻り値の意味と寿命を書く。
 - `remarks`: 呼び出し順、制約、副作用、非対応条件を書く。
 - `exception`: 呼び出し側が対処可能な例外だけを書く。
+
+推奨:
+
+```csharp
+/// <summary>
+/// 個別収録する明示EntryのGUID。
+/// </summary>
+[SerializeField] private List<string> _guids = new();
+```
+
+禁止:
+
+```csharp
+/// <summary>個別収録する明示EntryのGUID。</summary>
+[SerializeField] private List<string> _guids = new();
+```
 
 ## 禁止例
 

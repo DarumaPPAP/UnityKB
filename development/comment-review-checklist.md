@@ -26,6 +26,7 @@ sources:
 
 - [日本語コメント正本](japanese-code-comment-standards.md)に従い、対象Class・Method（private、Constructor、Unity Callbackを含む）の宣言直前に日本語XML `summary`があるか。ChatLLMの提示コードでも確認する。
 - `summary`が責務を簡潔に示し、不要な詳細タグや処理の復唱を増やしていないか。
+- すべてのXML `summary`で開始タグ・本文・終了タグが別々の行になっているか。1文でも1行にまとめていないか。
 
 - Unityライフサイクルと実行順の説明は正しいか。
 - EditorとPlayer、SceneViewとGame Cameraを混同していないか。
