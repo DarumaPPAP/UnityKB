@@ -8,6 +8,12 @@
 - **汎用ノートに`unity_versions`を付与しない。** 参照した公式マニュアルの版・普段使うEditor版・eBookの対象版は、その知識の適用Versionではない。公式URLの版は出典として保持し、必要なAPIやPackageのVersion依存だけ本文で局所的に示す。
 - `domain/version/`はRelease間の差分だけ。Release系統 `"6000.3"` と完全Editorバージョン `"6000.3.12f1"` を混同しない。存在しないVersion資料を埋めるために生成しない。
 
+## ChatLLM・実装支援での規約参照
+
+- UnityKBを参照するC#の実装、改修、コード提示、Reviewでは、ChatLLMの通常チャット回答（Repositoryへの書込がない場合を含む）でも、回答前に[コーディング規約](development/coding-standards.md)、[日本語コメント規約](development/japanese-code-comment-standards.md)、[コメントReview Checklist](development/comment-review-checklist.md)の該当箇所を実際に取得して適用する。Class・Methodの宣言を含むSampleやコード断片も対象とする。
+- コメントの必須記述箇所・簡潔さは日本語コメント規約を正本とし、提出前にChecklistで自己検査する。現タスクの明示指示・対象Projectの規約・既存Sourceの互換性を優先し、依頼範囲外の修正を行わない。
+- 通常チャットではGitHub接続から最新の承認済みmainを参照する。取得できない場合は未確認と明示し、取得済みと主張しない。参照は読取のみであり、Git操作を要求しない。
+
 ## 編集前の確認
 
 1. 更新対象の技術と適用条件（Unity/Package/Render Pipeline/Platform）が既存の正本にあるか検索する。実在する既存ノートを優先。
