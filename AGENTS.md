@@ -10,7 +10,7 @@
 
 ## ChatLLM・実装支援での規約参照
 
-- UnityKBを参照するC#の実装、改修、コード提示、Reviewでは、ChatLLMの通常チャット回答（Repositoryへの書込がない場合を含む）でも、回答前に[コーディング規約](development/coding-standards.md)、[日本語コメント規約](development/japanese-code-comment-standards.md)、[コメントReview Checklist](development/comment-review-checklist.md)の該当箇所を実際に取得して適用する。Class・Methodの宣言を含むSampleやコード断片も対象とする。
+- UnityKBを参照する設計・実装・改修・コード提示・Reviewでは、[開発規約索引の作業別参照・適用手順](development/README.md#作業別の参照と適用)に従う。ChatLLMの通常チャット回答（Repositoryへの書込がない場合を含む）とClass・Methodの宣言を含むSample・コード断片も対象とする。
 - コメントの必須記述箇所・簡潔さは日本語コメント規約を正本とし、提出前にChecklistで自己検査する。現タスクの明示指示・対象Projectの規約・既存Sourceの互換性を優先し、依頼範囲外の修正を行わない。
 - 通常チャットではGitHub接続から最新の承認済みmainを参照する。取得できない場合は未確認と明示し、取得済みと主張しない。参照は読取のみであり、Git操作を要求しない。
 
