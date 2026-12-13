@@ -110,6 +110,9 @@ D:\Knowledge\UnityKB\
 │   ├── provenance/               # UnityAgent等からの規約移植元
 │   └── tools/                    # Vault検証スクリプト（check-vault）
 │
+├── plugins/                     # 配布・導入するAgent Plugin
+│   └── unitykb/                 # UnityKB規約Context供給パッケージ
+├── tests/                       # 配布物に含めないPluginの回帰テスト
 ├── attachments/                 # 小容量画像・図表・スクリーンショット
 └── temp/                        # 実装支援用一時ワークスペース（Git除外）
 ```
@@ -123,10 +126,14 @@ D:\Knowledge\UnityKB\
 | `external-pipeline/` | Unityと外部DCC、Asset制作/取り込み、MCP/API等の**接続境界**にある知識 | Unity内部の描画技術やC#設計理論 |
 | `inbox/` | 未分類の新着資料、疑問、仮説、調査メモ | 検証済み正本・長期的な決定 |
 | `meta/` | Vault仕様、構造ルール、設計判断記録、導入計画、テンプレート、移植元、検証スクリプト | 一般のUnity技術解説 |
+| `plugins/` | Codex等へ配布・導入するUnityKB所有のAgent Plugin（manifest、Hook、実行処理、選択台帳） | 規約本文の複製、Vault検証ツール、実験データ |
+| `tests/` | Pluginの回帰テスト | 配布パッケージ、Vault検証ツールのテスト（`meta/tools/tests/`） |
 | `attachments/` | 説明を支える画像や図表 | Unityプロジェクト一式、Build、巨大Profiler Capture |
 | `temp/` | 技術知識を使った**実装支援中**の作業メモ・試行用出力 | 恒久的な根拠、採用済み規約、重要な設計判断 |
 
 ### 2.2 ディレクトリ分類の決定手順
+
+**配布・導入するAgent Pluginの実装**は `plugins/<plugin-name>/`、その配布対象外の回帰テストは `tests/` に置く。Marketplace定義はCodexの契約に従い `.agents/plugins/marketplace.json` とする。Vault自体の検証スクリプトとそのテストは従来どおり `meta/tools/` に置く。
 
 1. **内容は個人に対して守るべき規則か？** → `development/`。
 2. **Vaultの構成・書式・運用そのものか？** → `meta/`。
