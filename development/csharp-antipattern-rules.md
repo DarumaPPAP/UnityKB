@@ -25,7 +25,7 @@ sources:
 | Rule | Bad Code | Good Code | 理由・適用条件 |
 | --- | --- | --- | --- |
 | CS-API-001 | `[SerializeField] private int _newId;` （旧名を無条件に変更） | `[SerializeField] private int _id;` （既存名を保持） | 改名要求がある場合は互換性を検討。 |
-| CS-NULL-001 | `return null;` と `return results;` を空集合契約の同一APIで混在 | `return Array.Empty<Entry>();` | 空集合を返す契約の場合。未取得と空集合が異なるなら区別。 |
+| CS-NULL-001 | `return null;` と `return results;` を空集合契約の同一APIで混在 | `return Array.Empty<Entry>();` （該当要素がない分岐） | 空集合を返す契約の場合。存在する結果はそのまま返す。未取得と空集合が異なるなら区別。 |
 | CS-EX-001 | `int.Parse(input)` をcatchで通常分岐 | `int.TryParse(input, out int count)` | 入力不正の場合。[Runtime safety](coding-standards.md#runtime-safety)参照。 |
 | CS-EX-002 | `throw ex;` | `throw;` | 同じcatchで再throwする必要がある場合。不要なcatchは追加しない。 |
 | CS-ASYNC-001 | `async void LoadAsync()` | `async Task LoadAsync()` | 通常の非同期APIでは完了・失敗を呼出側で観測可能にする。Callback例外を維持。 |
@@ -100,7 +100,7 @@ A struct is not automatically a problem. Evaluate value semantics, size, immutab
 
 | Rule | Bad Code | Good Code | 理由・適用条件 |
 | --- | --- | --- | --- |
-| CS-AOT-001 | `Activator.CreateInstance(type)` （保存・検証計画なし） | `new EnemyState()` | 生成型が既知の場合。Reflectionが要求ならIL2CPP/stripping対応とPlayer検証。 |
+| CS-AOT-001 | `Activator.CreateInstance(type)` （型の保持・Player検証計画なし） | `new EnemyState()` | 生成型が既知の場合。Reflectionが要求ならIL2CPP/stripping対応とPlayer検証。 |
 | CS-JOB-001 | `string[] labels` をBurst JobのFieldに格納 | `NativeArray<int> labelIds` | JobにIDだけが必要な場合。文字列はManaged側で解決しNativeContainer所有権を管理。 |
 | CS-JOB-002 | `JobHandle handle = job.Schedule();` → `positions.Dispose();` | `JobHandle handle = job.Schedule();` → `handle.Complete();` → `positions.Dispose();` | このJobだけが利用し、この地点が解放時点の場合。複数Job依存やDispose(JobHandle)も評価。 |
 | CS-JOB-003 | `JobHandle handle = job.Schedule();` の直後に `handle.Complete();` （待つ必要なし） | `JobHandle handle = job.Schedule();` → 独立処理 → `handle.Complete();` | 結果利用・解放前に完了。独立処理と並列化できる条件で比較。 |
