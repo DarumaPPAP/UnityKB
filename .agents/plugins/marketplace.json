@@ -4,7 +4,7 @@
   "plugins": [
     {
       "name": "unitykb",
-      "source": {"source": "local", "path": "./meta/tools/unitykb-plugin"},
+      "source": {"source": "local", "path": "./plugins/unitykb"},
       "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"},
       "category": "Developer Tools"
     }
