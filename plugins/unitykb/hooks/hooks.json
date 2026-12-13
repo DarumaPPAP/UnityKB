@@ -1,0 +1,20 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${PLUGIN_ROOT}/hooks/session_start.py\"",
+            "commandWindows": "python \"${PLUGIN_ROOT}/hooks/session_start.py\"",
+            "statusMessage": "Loading UnityKB rules",
+            "additionalContextLimit": 0,
+            "onFailure": "block",
+            "timeout": 120
+          }
+        ]
+      }
+    ]
+  }
+}
