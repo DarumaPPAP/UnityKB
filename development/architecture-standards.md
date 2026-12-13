@@ -79,6 +79,24 @@ Unity APIまたは既存Domain ObjectがSource of Truthを持つ状態を、理�
 
 CacheやPrevious Stateは、変更検出、高コスト取得回避、履歴、Frame境界Snapshot等の実在理由がある場合だけ追加する。
 
+### 対比例：State ownership
+
+要求：戦闘側がHPを所有し、外部UIは読み取る。変更は所有者の戦闘ルールに限定する。
+
+**Bad Code**
+
+```csharp
+public int Health;
+```
+
+**Good Code**
+
+```csharp
+public int Health { get; private set; }
+```
+
+public fieldではConsumerもHPを変更できる。公開配列はreadonlyでも要素を書き換えられる。読取契約・コピー・Snapshot等は必要性とHot Pathコストを踏まえて選ぶ。
+
 ## Abstraction policy
 
 Controller, Manager, Coordinator or Service is allowed only when it owns at least one of:
@@ -141,11 +159,55 @@ For managed, native and GPU resources, document as needed by the problem scale:
 
 Local BehaviorでUnity自身が所有するComponent状態まで重複して管理表へ展開しない。
 
+### 対比例：Runtime ownership
+
+要求：Componentが起動時に生成したTexture2Dを自身の表示に利用する。_textureは自身が生成したResourceのみを参照する。
+
+**Bad Code**
+
+```csharp
+/// <summary>
+/// 表示用テクスチャを生成する。
+/// </summary>
+private void Awake()
+{
+	_texture = new Texture2D(128, 128);
+}
+```
+
+**Good Code**
+
+```csharp
+/// <summary>
+/// 表示用テクスチャを生成する。
+/// </summary>
+private void Awake()
+{
+	_texture = new Texture2D(128, 128);
+}
+
+/// <summary>
+/// 自身が生成したテクスチャを解放する。
+/// </summary>
+private void OnDestroy()
+{
+	Destroy(_texture);
+}
+```
+
+生成者と解放者を一致させる。Scene/Prefabから参照した共有AssetまでDestroyしない。AddressablesやNativeContainer等は既存Release/Dispose契約に従う。
+
 ## Rendering architecture
 
 RendererFeature configures and registers passes. RenderPass declares inputs, outputs, execution timing and resources. Shader implements GPU work. Material is the unit of properties, keywords and render state. Runtime Evidence determines whether a performance change is adopted.
 
 Before adding a Shader Pass, evaluate RendererFeature filtering, RenderQueue, Layer, ShaderTag, RendererList and reuse of Depth/MotionVectors/Shadow/Meta passes.
+
+### 対比例：Rendering architecture
+
+| Bad Code | Good Code | 理由・適用条件 |
+| --- | --- | --- |
+| `_sharedMaterial.SetColor(colorId, color);` を各個体の独立色として上書き | `_renderer.SetPropertyBlock(_properties);`（色を設定済みのBlock） | 共有Materialを個体固有状態として変更しない。PropertyBlockとSRP Batcherの相性、個別Material・Instancing等はPipelineと実測で比較。 |
 
 ## Architecture decision output
 

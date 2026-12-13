@@ -32,6 +32,34 @@ Unity、C#、ShaderLab、HLSL、Compute Shader向け日本語コメントの正�
 - 通常のField / Property / Local Variableや処理内部のコメントは既存の必要性基準に従う。Data型のメンバーは次節の必須規約に従う。
 - ChatLLMのチャット回答内のコード（断片を含む）にも、提示する宣言に対して同じ規約を適用する。既存改修では依頼範囲外のコメント変更を強制しない。明示的なコメント修正依頼では指定範囲を対象とする。
 
+### 対比例：Class・Methodの必須summary
+
+同じ局所ComponentのMethodを抜粋する。
+
+**Bad Code**
+
+```csharp
+/// <summary>攻撃可能状態を判定する。</summary>
+private bool CanAttack()
+{
+	return _cooldown <= 0f;
+}
+```
+
+**Good Code**
+
+```csharp
+/// <summary>
+/// 待機時間が終了して攻撃できるか判定する。
+/// </summary>
+private bool CanAttack()
+{
+	return _cooldown <= 0f;
+}
+```
+
+Goodは宣言直前の日本語summaryを3行で記述する。summaryなし、Attributeより後に置く書式も不可。不要な詳細タグは追加しない。
+
 ## Data型のメンバー（User Policy例外）
 
 Data Class / Serializableな設定型 / ScriptableObject / DTO等、データ保持を主目的とするTypeの**各Field・Property**には、意味を説明する日本語コメントを必ず付ける。`Number`は何の番号か、`Count`は何を数えるのか、`Length`はどの単位かを明示する。単純な名前の言い換えや無意味な重複ではなく、データの契約に必要な情報を短く書く。Inspectorでは必要に応じて`[Tooltip]`も付ける。
@@ -142,3 +170,22 @@ if (_material == null)
     return;
 }
 ```
+
+**Good Code（自明な処理）：**
+
+```csharp
+_count++;
+```
+
+**Good Code（理由が必要な早期終了）：**
+
+```csharp
+// 対象が未割当の間は任意の演出を更新しない。
+if (_material == null)
+{
+	return;
+}
+```
+
+自明な加算の復唱は削除し、早期終了の意図が処理だけでは分からない場合は仕様上の理由を書く。未割当を許容しない契約へ、この例を根拠にnullチェックを追加しない。
+

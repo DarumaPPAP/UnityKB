@@ -80,6 +80,30 @@ KISSは「最小ファイル数」や「全部1Class」を意味しない。独�
 
 `minimum_cohesive_solution_first`とLocal Behavior Fast PathはKISSのUnity実装規則として維持する。
 
+### 対比例：KISSと責務境界
+
+要求：HP変更ルールをUIなしで検証でき、HUDはHPを表示する。戦闘ルールと表示の変更理由は独立している。以下は各処理の抜粋。
+
+**Bad Code**
+
+```csharp
+// 戦闘ルール内でHUDも直接更新する。
+_health = Mathf.Max(0, _health - damage);
+_healthBar.value = _health;
+```
+
+**Good Code**
+
+```csharp
+// HPを所有する戦闘ロジックの処理。
+_health = Mathf.Max(0, _health - damage);
+
+// HUD側の既存の表示更新処理。
+_healthBar.value = _playerHealth.Current;
+```
+
+Badは表示と戦闘の変更理由が混在する。GoodはHPの変更と表示側の読取を分離する。反対に、単一のSlider表示だけが要求なら独立したHPモデルの新設は不要。Class数ではなく実在する責務と利用条件で決める。
+
 ## 5. YAGNI — No Speculative Structure
 
 ### Definition
@@ -111,6 +135,15 @@ KISSは「最小ファイル数」や「全部1Class」を意味しない。独�
 
 実装Variationは予測せず、Variationが実際に確認された時点で再評価する。
 
+### 対比例：YAGNI
+
+既存Componentで要求を満たせる場合。
+
+| Rule | Bad Code | Good Code | 理由・適用条件 |
+| --- | --- | --- | --- |
+| 単一の音声再生 | `audioService.Play(clip);` のためだけのInterface・実装・転送層 | `_audioSource.PlayOneShot(clip);` | 複数Backendや再生順序の調停が実在するなら別途評価。 |
+| 一つの局所設定 | `_profile.Speed` を読むためだけの独立Asset | `[SerializeField] private float _speed = 4f;` | 独立した共有・差し替えが要求ならScriptableObjectを検討。 |
+
 ## 6. DRY — Abstract Proven Knowledge Duplication
 
 ### Definition
@@ -139,6 +172,26 @@ DRYの対象は似た構文ではなく、同じKnowledge、同じRule、同じC
 - 実際のDuplicationか。
 - 共通化後の名前と責務が明確か。
 - 共通化が依存関係を悪化させないか。
+
+### 対比例：DRY
+
+前提：音量と入力感度は別の設定で、現在はどちらも0～1の値域を持つ。
+
+**Bad Code**
+
+```csharp
+_volume = Mathf.Clamp01(volume);
+_sensitivity = Mathf.Clamp(sensitivity, MIN_VOLUME, MAX_VOLUME);
+```
+
+**Good Code**
+
+```csharp
+_volume = Mathf.Clamp01(volume);
+_sensitivity = Mathf.Clamp01(sensitivity);
+```
+
+同じ数式でも入力感度は音量の定数に依存しない。同じ仕様変更に追従すべき知識が実在する場合に限り、その知識を所有する既存TypeのMethodへ集約する。
 
 ## 7. SOLID — Conditional Architecture Toolset
 
@@ -193,6 +246,18 @@ Project Infrastructure、外部SDK、Backend、I/O等、依存方向を制御す
 - Test replacementが必要な外部Boundary
 
 Local BehaviorへDI ContainerやInterface Layerを追加しない。
+
+### 対比例：SOLIDを適用する境界
+
+以下は記載した要求・契約が成立している場合の断片。プロジェクト固有の名前は既存機能を表す仮名。
+
+| Rule | Bad Code | Good Code | 理由・適用条件 |
+| --- | --- | --- | --- |
+| SRP | `CameraFarClipWatcher` と `CameraNearClipWatcher` を値ごとに新設 | `_previousNear = camera.nearClipPlane;` と `_previousFar = camera.farClipPlane;` を既存Tracker内に保持 | 同一時点で追跡する要件ならOwnerとLifetimeが同じ。異なる責務の集約はKISSの例を参照。 |
+| OCP | `new DefaultSettingsStore()` への単なる転送だけのInterfaceを追加 | `_store.TryLoad(key, out value);` （ISettingsStore契約） | 複数の保存Backend等の切替が実在する場合。単一実装かつ外部境界なしなら具体型で十分。 |
+| LSP | `throw new KeyNotFoundException();` （未登録時falseのTryLoad契約） | `return _settings.TryGetValue(key, out value);` | 未登録の契約を全実装で守る。通信エラーや契約違反まで無条件にfalseにしない。 |
+| ISP | `_store.DeleteAll();` まで公開した読取専用Consumer向け契約 | `_reader.TryLoad(key, out value);` （読取契約のみ） | 読取専用と書込の別Consumerが実在し、Interfaceが必要な場合。 |
+| DIP | `File.ReadAllText(path);` をドメイン判断に直書き | `_settingsStore.TryLoad(key, out value);` | 外部I/Oの切替・テスト置換が要求の場合。局所的なUnity処理には導入しない。 |
 
 ## 8. Architecture Decision Flow
 

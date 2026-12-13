@@ -320,6 +320,17 @@ Naming改善だけを理由に既存Typeを自動Renameしない。次はCompati
 - Reflection / string binding
 - External API contract
 
+### 対比例：短さより契約を優先する
+
+既存の名称対比例に加え、区別と既存契約を保つケース。
+
+| Rule | Bad Code | Good Code | 理由・適用条件 |
+| --- | --- | --- | --- |
+| 役割の区別 | `Data` （武器の共有設定） | `WeaponDefinition` | 値の意味が不明になる短縮を避ける。NamespaceのContextで十分なら冗長な語は不要。 |
+| Controllerと状態保持 | `Controller` （HPを保持するだけ） | `PlayerHealth` | Flow・調停責務のない型にControllerを付けない。 |
+| 長い正式名称 | `RgPassCfg` | `RenderGraphPassConfiguration` | 未知の略語を作らず、長さ単独でFailにしない。 |
+| 既存Serialized契約 | `[SerializeField] private int _number;` へ無断改名 | `[SerializeField] private int _id;` （既存名） | 明示的Rename時に必要な互換性対応を検討。 |
+
 ## 17. Deterministic Review Findings
 
 Golden Naming Graderでは次のFinding Codeを使用する。

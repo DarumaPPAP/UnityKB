@@ -169,6 +169,47 @@ Update / Polling
 
 `Update`は常時監視が要件そのものである場合、または上位手段で状態変化を検出できない場合にのみ採用する。
 
+### 対比例：Unity Lifecycle First
+
+要求：このComponentの有効期間中だけ、既存Buttonの決定操作を受け取る。_buttonとConfirmは既存メンバー。
+
+**Bad Code**
+
+```csharp
+/// <summary>
+/// 決定操作を監視する。
+/// </summary>
+private void Update()
+{
+	if (Input.GetKeyDown(KeyCode.Return))
+	{
+		Confirm();
+	}
+}
+```
+
+**Good Code**
+
+```csharp
+/// <summary>
+/// 有効期間だけ決定操作を購読する。
+/// </summary>
+private void OnEnable()
+{
+	_button.onClick.AddListener(Confirm);
+}
+
+/// <summary>
+/// 無効期間の決定通知を防止する。
+/// </summary>
+private void OnDisable()
+{
+	_button.onClick.RemoveListener(Confirm);
+}
+```
+
+BadはButtonのクリック・標準Submit契約をキー監視で代替している。Goodは既存ButtonとLifecycleを利用する。EventSystemと入力設定はScene側で構成済みとする。連続入力等が要件ならUpdateを評価する。
+
 ## 6. Requirement Surface Lock
 
 ユーザーが具体的な対象を指定している場合、その対象を最小Requirement Surfaceとして保持する。
@@ -201,6 +242,15 @@ Unity APIまたは既存Domain ObjectがSource of Truthを持つ場合、同じ�
 - 非同期またはFrame境界をまたぐSnapshotが必要
 
 `_initialized`、`_previousState`、`_hasState`等は「安全そう」という理由だけで追加しない。
+
+### 対比例：対象範囲と状態
+
+既存Componentが対象・状態を保持する場合。
+
+| Rule | Bad Code | Good Code | 理由・適用条件 |
+| --- | --- | --- | --- |
+| Requirement Surface（同じGameObjectのCamera） | `[SerializeField] private Camera _target;` と任意Target選択を新設 | `Camera camera = GetComponent<Camera>();` | 同じGameObjectのCameraが必須なら直接取得。別GameObject指定が要求ならSerialized参照を評価。 |
+| No Extra State（現在の有効状態） | `bool isVisible = _cachedActive;` | `bool isVisible = gameObject.activeInHierarchy;` | 親を含む現在の有効状態はUnityが正本。履歴や差分取得には別の保持理由がある。 |
 
 ## 8. Hard Split Reasons
 
@@ -265,6 +315,16 @@ Unity上で独立してアタッチ、生成、参照される次の型は、原
 
 Triggerを超えた場合、各ファイルについてResponsibility、Owner、Lifetime、Consumers、Split Reason、統合不可理由を提示する。
 
+### 対比例：FileとScope
+
+File配置例。型名やFile数自体を採用基準にしない。
+
+| Rule | Bad Code | Good Code | 理由・適用条件 |
+| --- | --- | --- | --- |
+| Local Behavior | `CameraFovController.cs` / `CameraFovSettings.cs` / `ICameraFov.cs` | `CameraFovOverride.cs` | 一つのCameraへ局所値を適用・復元するだけなら一つのComponentで成立する。 |
+| 独立したOwner/Lifetime | `Hud.cs` に戦闘状態・UI・終了判定を集約 | `BattleState.cs` / `BattleHud.cs` | 独立テストする戦闘状態とScene上の表示を分ける。 |
+| Primary Unity Type | `Actors.cs` に独立Attachする `PlayerMovement` と `EnemyMovement` | `PlayerMovement.cs` / `EnemyMovement.cs` | 独立Componentは各Primary TypeのFileへ。Feature-local Enum等は同居可能。 |
+
 ## 11. Controller, Manager and Service
 
 作成を許可する条件:
@@ -287,6 +347,15 @@ Triggerを超えた場合、各ファイルについてResponsibility、Owner、
 
 `Manager`、`Controller`、`Coordinator`、`Service`、`System`という名前自体は責務の証明にならない。
 
+### 対比例：調停者
+
+既存機能を利用できる場合。
+
+| Rule | Bad Code | Good Code | 理由・適用条件 |
+| --- | --- | --- | --- |
+| 単純転送 | `_audioManager.Play(clip);` がAudioSourceへの転送のみ | `_audioSource.PlayOneShot(clip);` | 独立した状態・順序・Resourceを所有しない層は不要。 |
+| 複数参加者の順序 | `_menu.SetActive(true);` だけで戦闘停止完了とする | `_battle.Pause();` → `_menu.SetActive(true);` | 戦闘停止と表示を一つのFlowで調停する要件なら、そのOwnerで順序を明示する。 |
+
 ## 12. Interface
 
 Interfaceを許可する条件:
@@ -307,6 +376,10 @@ Interfaceを許可する条件:
 - 一つのメソッドを転送するだけ
 
 Interface採用時はImplementations、Consumer、Variation Axis、Concrete dependencyでは不足する理由を記録する。
+
+### 対比例：Interface
+
+単一具体型への転送と、実在するBackend切替に対する契約の比較は[設計原則のSOLID対比例](engineering-design-principles.md#対比例solidを適用する境界)を参照する。
 
 ## 13. ScriptableObject
 
@@ -334,6 +407,26 @@ Interface採用時はImplementations、Consumer、Variation Axis、Concrete depe
 
 Runtime Set、Event Channel、Mutable Runtime StateはOwner、初期化、解除、Domain Reload、Editor Asset汚染を追加確認する。
 
+### 対比例：設定AssetとRuntime State
+
+要求：複数の武器Instanceが共有定義を参照し、個別の発射待機時間を持つ。
+
+**Bad Code**
+
+```csharp
+// 共有定義に個体固有の時刻を書き込む。
+_definition.NextFireTime = Time.time + _definition.CooldownSeconds;
+```
+
+**Good Code**
+
+```csharp
+// 各武器InstanceのFieldに次の発射時刻を保持する。
+_nextFireTime = Time.time + _definition.CooldownSeconds;
+```
+
+設定の共有と個別Runtime Stateを分ける。独立Assetの必要性がなければSerializeFieldで十分な場合もある。意図的なRuntime SetやEvent Channelを一律禁止しない。
+
 ## 14. Presentation Architecture
 
 ### Direct View Logic
@@ -349,6 +442,30 @@ uGUI、複数入力、複雑なView State、Presentation Logicの独立テスト
 UI Toolkit Runtime Data Binding、多数Fieldの同期、明確なViewModel単位があり、Binding管理コストを上回る規模で候補とする。
 
 MVPまたはMVVMをProject全体の標準にはしない。
+
+### 対比例：PresentationとAuthoring
+
+要求：固定メニューをデザイナーがScene/Prefabで編集し、既存Buttonで再開する。
+
+**Bad Code**
+
+```csharp
+// 固定レイアウトを起動時に専用コードで組み立てる。
+GameObject button = new GameObject("Resume", typeof(RectTransform));
+RectTransform rect = button.GetComponent<RectTransform>();
+rect.SetParent(_menu, false);
+rect.anchoredPosition = new Vector2(0, -120);
+rect.sizeDelta = new Vector2(300, 60);
+// 表示・当たり判定・入力処理も独自に作成する。
+```
+
+**Good Code**
+
+```csharp
+[SerializeField] private UnityEngine.UI.Button _resumeButton;
+```
+
+Goodは既存uGUI ButtonをScene/Prefabに配置し、外観・NavigationをEditorで調整する。購読の例は[Unity Lifecycle First](#対比例unity-lifecycle-first)参照。動的な項目数や特殊描画が要求ならRuntime生成や独自Controlも候補。必要性・Authoring・保守・実測で比較し、MVP/MVVMや特定構造を強制しない。
 
 ## 15. ECS, Jobs and Burst
 
@@ -432,6 +549,15 @@ EnemyMovementEcs.cs
 - DebugとAuthoring Cost
 
 性能ArchitectureはBefore / AfterとRevert条件なしに採用確定しない。
+
+### 対比例：Data-parallel Simulation
+
+処理方式の候補を比較する。性能優位を断定する例ではない。
+
+| Rule | Bad Code | Good Code | 理由・適用条件 |
+| --- | --- | --- | --- |
+| 少数の局所挙動 | `new NativeArray<Vector3>(count, Allocator.Persistent)` を根拠なく追加 | `transform.position += velocity * deltaTime;` | 少数Componentの局所挙動ではNativeContainer管理の追加理由がない。 |
+| 大量・同質の更新 | `target.position += velocity * deltaTime;` のGameObject個別更新だけを唯一の候補にする | `positions[index] += velocities[index] * deltaTime;` （データ更新案） | Job/Burst・ECSとGameObject Baselineを比較。移行・依存・Baking・Bridge・実機計測を評価。 |
 
 ## 16. Architecture Decision output
 
