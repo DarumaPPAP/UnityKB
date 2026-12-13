@@ -85,7 +85,7 @@ PRのMergeはユーザーが内容・CIを確認した後に明示的に行い�
 
 ## Codex Plugin（規約Context供給）
 
-UnityKBが規約・参照経路・供給処理を所有する。[開発規約索引](development/README.md)を正本とし、[Plugin内の選択台帳](meta/tools/unitykb-plugin/rule-context-index.json)は入口と選択するリンク名だけを管理する。[Plugin manifest](meta/tools/unitykb-plugin/plugin.json)と[Marketplace](.agents/plugins/marketplace.json)もUnityKB内に置く。GlobalSkills、Project別設定、独自MCPは使用しない。
+UnityKBが規約・参照経路・供給処理を所有する。[開発規約索引](development/README.md)を正本とし、[Plugin内の選択台帳](plugins/unitykb/rule-context-index.json)は入口と選択するリンク名だけを管理する。[Plugin manifest](plugins/unitykb/plugin.json)と[Marketplace](.agents/plugins/marketplace.json)もUnityKB内に置く。GlobalSkills、Project別設定、独自MCPは使用しない。
 
 HookはUnity Project（Assets、Packages/manifest.json、ProjectSettings/ProjectVersion.txtが揃う作業ディレクトリまたは祖先）の新規セッションに限定する。通常時はGitHub APIのmain commitを一度確定し、そのSHAの台帳・既存索引・規約原文を取得する。取得対象はAGENTS.md、開発規約索引、設計原則・Architecture判断・共通レビューChecklist。SessionStartは依頼内容を判定できないため共通開始資料とし、詳細なCoding・Domain資料は既存の作業別参照手順に従う。適用範囲・採用状態・優先順位・権限は変更しない。
 
@@ -104,7 +104,7 @@ gh api --hostname github.com --method GET repos/DarumaPPAP/UnityKB/commits/main 
 未認証なら `gh auth login --hostname github.com` で利用者自身が認証する。既存の権限を緩和しない。Marketplaceの追加は、既存Git認証でPrivate Repositoryにアクセスできる場合、マージ済みmainから行える。
 
 ```powershell
-codex plugin marketplace add DarumaPPAP/UnityKB --ref main --sparse .agents/plugins --sparse meta/tools/unitykb-plugin
+codex plugin marketplace add DarumaPPAP/UnityKB --ref main --sparse .agents/plugins --sparse plugins/unitykb
 ```
 
 あるいは配布用Marketplace ZIPを任意の場所へ展開し、展開ルートを `codex plugin marketplace add "<展開ルート>"` に指定する。後者ではRepositoryのCloneは不要。ZIP内のMarketplace相対Pathを変更しない。Desktopを再起動し、Plugins DirectoryでUnityKBのMarketplaceを選びUnityKB Pluginをユーザー単位でインストール・有効化する。`Loading UnityKB rules` のHook定義を確認し、信頼を利用者自身が承認する。旧Project別・CODEX_HOME共通のRule Context Hookを導入していた場合は該当Hookだけ無効化し、二重供給を避ける。
@@ -127,7 +127,7 @@ Set-Content -LiteralPath $pin -Value '0aae3689a319194145e6d76d20d9939500ef570b' 
 
 実験の前に対象ProjectルートからPlugin packageの `hooks/session_start.py` を `python "<PluginのPath>/hooks/session_start.py" --plain --experiment-revision 0aae3689a319194145e6d76d20d9939500ef570b` で実行し、4文書の原文を確認できる。Desktopでは新規セッションのRolloutを照合する。Hookを無効にした対照試行と有効にした改善試行のModel、Reasoning Effort、Codex Version、初期Project、Asset、プロンプト、規約Revision、その他のHarnessを固定。Documents: 4、Revision、各文書のBEGIN/END境界と全体SHA-256が一致することを確認する。本文が欠落した試行を有効な改善群としない。設計判断・最終Sourceの規約適合・機能品質・Token・時間を比較する。実験終了後は `Remove-Item -LiteralPath $pin` でこの実験設定だけを除去し通常モードへ戻す。
 
-回帰テストは既存の `python -m pytest -q meta/tools/tests` に統合する。API応答の模擬検証と実GitHub認証・Codex Desktopでの実Context注入を区別する。後者と実Agent比較は未実施。本文を供給したことはモデルの理解・遵守・Goal完了制御を保証しない。
+Pluginの回帰テストは `python -m pytest -q tests/test_unitykb_plugin.py` を実行する。Vault検証のテスト（`meta/tools/tests`）とは分け、既存CIで両方を実行する。API応答の模擬検証と実GitHub認証・Codex Desktopでの実Context注入を区別する。後者と実Agent比較は未実施。本文を供給したことはモデルの理解・遵守・Goal完了制御を保証しない。
 
 ## Validator
 
