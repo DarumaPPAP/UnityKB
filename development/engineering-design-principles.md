@@ -191,7 +191,7 @@ _volume = Mathf.Clamp01(volume);
 _sensitivity = Mathf.Clamp01(sensitivity);
 ```
 
-同じ数式でも入力感度は音量の定数に依存しない。同じ仕様変更に追従すべき知識が実在する場合に限り、その知識を所有する既存TypeのMethodへ集約する。
+同じ数式でも入力感度は音量の定数に依存しない。同じ仕様変更に追従すべき知識が実在する場合に限り、その知識を所有する既存TypeのMethodへ集約する。例えば、購入画面と購入確定処理が同じ値引き規則を持つ場合、両者で `price * discountRate` を個別実装するのではなく、既存の価格計算Ownerが提供する `CalculateDiscountedPrice(price)` を利用する。表示用と決済用で異なる規則なら共有しない。
 
 ## 7. SOLID — Conditional Architecture Toolset
 
@@ -254,9 +254,9 @@ Local BehaviorへDI ContainerやInterface Layerを追加しない。
 | Rule | Bad Code | Good Code | 理由・適用条件 |
 | --- | --- | --- | --- |
 | SRP | `CameraFarClipWatcher` と `CameraNearClipWatcher` を値ごとに新設 | `_previousNear = camera.nearClipPlane;` と `_previousFar = camera.farClipPlane;` を既存Tracker内に保持 | 同一時点で追跡する要件ならOwnerとLifetimeが同じ。異なる責務の集約はKISSの例を参照。 |
-| OCP | `new DefaultSettingsStore()` への単なる転送だけのInterfaceを追加 | `_store.TryLoad(key, out value);` （ISettingsStore契約） | 複数の保存Backend等の切替が実在する場合。単一実装かつ外部境界なしなら具体型で十分。 |
+| OCP | 複数Consumerがそれぞれ `new LocalSettingsStore()` / `new CloudSettingsStore()` を切り替える | `_store.TryLoad(key, out value);` （選択済みのISettingsStore契約） | Backend切替が実在し、変更箇所の分散が問題の場合。単一実装かつ外部境界なしなら具体型で十分。 |
 | LSP | `throw new KeyNotFoundException();` （未登録時falseのTryLoad契約） | `return _settings.TryGetValue(key, out value);` | 未登録の契約を全実装で守る。通信エラーや契約違反まで無条件にfalseにしない。 |
-| ISP | `_store.DeleteAll();` まで公開した読取専用Consumer向け契約 | `_reader.TryLoad(key, out value);` （読取契約のみ） | 読取専用と書込の別Consumerが実在し、Interfaceが必要な場合。 |
+| ISP | 読取専用Consumerの依存契約が `DeleteAll()` も公開 | `_reader.TryLoad(key, out value);` （読取契約のみ） | 読取専用と書込の別Consumerが実在し、Interfaceが必要な場合。 |
 | DIP | `File.ReadAllText(path);` をドメイン判断に直書き | `_settingsStore.TryLoad(key, out value);` | 外部I/Oの切替・テスト置換が要求の場合。局所的なUnity処理には導入しない。 |
 
 ## 8. Architecture Decision Flow
