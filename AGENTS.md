@@ -39,4 +39,5 @@
 
 - ノート変更後に`python meta/tools/check_vault.py`（Windowsでは`meta\tools\check-vault.cmd`）を実行する。
 - ローカルGitとGitHub Private Remoteは両方必須。VaultでGitを初期化し必須構成ファイルを追跡する。初回導入時のみ`--pre-commit`の未Commit・未origin WARNを許容するが、導入完了には`--verify-remote`でPrivate/Push済みを確認し、Actionsの成功も必要。通常検証S9/S10 ERRORは修正対象。見出しアンカーの一致と外部URLの生存はPhase 1では検査しない。
+- 自ら選んだ調査・検証方法が失敗した場合は、既存の権限・規約・必要な根拠を維持して別の方法を試し、独立して実施できる範囲を完了する。追加指示では有効な根拠と確定済みDecisionを維持し、影響箇所だけ再確認する。
 - 何を更新したか、根拠、確認済みの範囲、未検証の項目、ユーザー承認待ちを分けて報告する。
