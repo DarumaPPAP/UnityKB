@@ -95,7 +95,29 @@ public int Health;
 public int Health { get; private set; }
 ```
 
-public fieldではConsumerもHPを変更できる。公開配列はreadonlyでも要素を書き換えられる。読取契約・コピー・Snapshot等は必要性とHot Pathコストを踏まえて選ぶ。
+public fieldではConsumerもHPを変更できる。公開配列はreadonlyでも要素を書き換えられる。例えば戦闘Ownerが値型の敵状態を保持し、描画側が個々の現在値を読む契約の場合は次のように比較できる。
+
+**Bad Code（配列の変更権限を公開）：**
+
+```csharp
+public readonly S_ENEMY[] Enemies = new S_ENEMY[MAX_ENEMIES];
+```
+
+**Good Code（Ownerだけが配列を更新）：**
+
+```csharp
+private readonly S_ENEMY[] _enemies = new S_ENEMY[MAX_ENEMIES];
+
+/// <summary>
+/// 指定位置の敵の現在状態を値として返す。
+/// </summary>
+public S_ENEMY GetEnemy(int index)
+{
+	return _enemies[index];
+}
+```
+
+S_ENEMYは可変参照を含まない値型、indexは別途既存契約で有効範囲内とする。値のコピーが問題になる大量処理では、読取契約・Snapshot等の方式を比較する。API境界の必要性とHot Pathコストを確認し、Getterやコピーを無条件に増やさない。
 
 ## Abstraction policy
 
