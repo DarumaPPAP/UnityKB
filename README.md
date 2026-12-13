@@ -83,6 +83,52 @@ git status --short
 
 PRのMergeはユーザーが内容・CIを確認した後に明示的に行います。Force PushとAuto Mergeは行いません。GitHub Branch保護/Rulesetはプラン条件を確認して可能な場合に設定します（未設定なら手動の運用ルールを維持）。
 
+## Codex Plugin（規約Context供給）
+
+UnityKBが規約・参照経路・供給処理を所有する。[開発規約索引](development/README.md)を正本とし、[Plugin内の選択台帳](plugins/unitykb/rule-context-index.json)は入口と選択するリンク名だけを管理する。[Plugin manifest](plugins/unitykb/plugin.json)と[Marketplace](.agents/plugins/marketplace.json)もUnityKB内に置く。GlobalSkills、Project別設定、独自MCPは使用しない。
+
+HookはUnity Project（Assets、Packages/manifest.json、ProjectSettings/ProjectVersion.txtが揃う作業ディレクトリまたは祖先）の新規セッションに限定する。通常時はGitHub APIのmain commitを一度確定し、そのSHAの台帳・既存索引・規約原文を取得する。取得対象はAGENTS.md、開発規約索引、設計原則・Architecture判断・共通レビューChecklist。SessionStartは依頼内容を判定できないため共通開始資料とし、詳細なCoding・Domain資料は既存の作業別参照手順に従う。適用範囲・採用状態・優先順位・権限は変更しない。
+
+Pythonと認証済みGitHub CLI（gh）だけを使用し、Vault全体のClone、Git作業ツリー、MCP接続を必要としない。通信先はgithub.comのDarumaPPAP/UnityKBの読取APIのみ。本文をBase64から復元しGit blob SHA・サイズを照合したうえで、各文書と全体のSHA-256を付けてHook JSONに格納する。取得不能・索引不一致時には部分Contextを出力しない。Unity外ではGitHubへアクセスしない。Pluginは既存のgh認証を利用し、Tokenを取得・保存・表示しない。CodexのGitHub Connectorの認証がそのままghで使用できるとは限らない。
+
+### 初回導入（ユーザー共通）
+
+Codex Desktopの手動Plugin導入を使用する。公開Plugin Directoryへの提出は行わない。Python 3とGitHub CLIを用意し、対象Private Repositoryの読取権限を持つアカウントでGitHub CLIを認証する。
+
+```powershell
+python --version
+gh auth status --hostname github.com
+gh api --hostname github.com --method GET repos/DarumaPPAP/UnityKB/commits/main --jq .sha
+```
+
+未認証なら `gh auth login --hostname github.com` で利用者自身が認証する。既存の権限を緩和しない。Marketplaceの追加は、既存Git認証でPrivate Repositoryにアクセスできる場合、マージ済みmainから行える。
+
+```powershell
+codex plugin marketplace add DarumaPPAP/UnityKB --ref main --sparse .agents/plugins --sparse plugins/unitykb
+```
+
+あるいは配布用Marketplace ZIPを任意の場所へ展開し、展開ルートを `codex plugin marketplace add "<展開ルート>"` に指定する。後者ではRepositoryのCloneは不要。ZIP内のMarketplace相対Pathを変更しない。Desktopを再起動し、Plugins DirectoryでUnityKBのMarketplaceを選びUnityKB Pluginをユーザー単位でインストール・有効化する。`Loading UnityKB rules` のHook定義を確認し、信頼を利用者自身が承認する。旧Project別・CODEX_HOME共通のRule Context Hookを導入していた場合は該当Hookだけ無効化し、二重供給を避ける。
+
+公式契約: [PluginのパッケージとLifecycle Hook](https://developers.openai.com/plugins/build/plugins)、[Hook設定](https://developers.openai.com/docs/config-file/config-reference)。Codex CLI 0.177.1のSourceでもSessionStart・command hookのadditionalContextLimit=0（プレビュー化無効）・onFailure=blockとPLUGIN_ROOT/PLUGIN_DATAを確認した。未信頼・無効・未発火の場合は供給を保証しない。
+
+### 固定Revisionの再実験
+
+インストール後、通常時はmain、比較時はPluginの書込用データディレクトリ（PLUGIN_DATA）に `experiment-revision.txt` を置き、固定SHAを指定する。Hook・Global AGENTS.md・Unity Projectには変更を加えない。比較時はPlugin内の選択台帳から、前回と同じ4資料（開発規約索引・設計原則・Architecture判断・共通レビューChecklist）の原文を固定SHAで取得する。
+
+Codex CLI 0.177.1、Marketplace名unitykb、Plugin名unitykb、portable manifestの場合のデータディレクトリは[固定Sourceのstore.rs](https://github.com/openai/codex/blob/rust-v0.177.1/codex-rs/core-plugins/src/store.rs)から算出した次のPath。VersionやMarketplace名が異なる場合は実際のPLUGIN_DATAを確認し、推測でフォルダを作成しない。
+
+```powershell
+$codexHome = if ($env:CODEX_HOME) { $env:CODEX_HOME } else { Join-Path $HOME '.codex' }
+$dataDir = Join-Path $codexHome 'plugins/data/agent-plugins/d718ebd213d982ffd95ed26896c1cde96b72f2178c5b859bf99d53c07f9aa2d7'
+if (!(Test-Path $dataDir -PathType Container)) { throw 'UnityKB Plugin data directory not found. Verify installation and PLUGIN_DATA.' }
+$pin = Join-Path $dataDir 'experiment-revision.txt'
+Set-Content -LiteralPath $pin -Value '0aae3689a319194145e6d76d20d9939500ef570b' -Encoding utf8
+```
+
+実験の前に対象ProjectルートからPlugin packageの `hooks/session_start.py` を `python "<PluginのPath>/hooks/session_start.py" --plain --experiment-revision 0aae3689a319194145e6d76d20d9939500ef570b` で実行し、4文書の原文を確認できる。Desktopでは新規セッションのRolloutを照合する。Hookを無効にした対照試行と有効にした改善試行のModel、Reasoning Effort、Codex Version、初期Project、Asset、プロンプト、規約Revision、その他のHarnessを固定。Documents: 4、Revision、各文書のBEGIN/END境界と全体SHA-256が一致することを確認する。本文が欠落した試行を有効な改善群としない。設計判断・最終Sourceの規約適合・機能品質・Token・時間を比較する。実験終了後は `Remove-Item -LiteralPath $pin` でこの実験設定だけを除去し通常モードへ戻す。
+
+Pluginの回帰テストは `python -m pytest -q tests/test_unitykb_plugin.py` を実行する。Vault検証のテスト（`meta/tools/tests`）とは分け、既存CIで両方を実行する。API応答の模擬検証と実GitHub認証・Codex Desktopでの実Context注入を区別する。後者と実Agent比較は未実施。本文を供給したことはモデルの理解・遵守・Goal完了制御を保証しない。
+
 ## Validator
 
 - S1〜S9: Vault構成、YAML、リンク、Git Index/Commit。

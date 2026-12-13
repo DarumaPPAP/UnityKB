@@ -4,7 +4,7 @@
 
 - 最上位の規範は[システム仕様](meta/unity-spec.md)。配置判断は[folder-rules](meta/folder-rules.md)。この文書はAIの補助ルールであり、ファイルシステムやGitのアクセス権を付与しない。
 - 依頼がFact調査、Domain知識の編集、規約改訂、実験、実装支援のどれかを最初に判断する。十分な範囲に絞って既存ノートを読み、Vault全体を毎回コンテキストへ投入しない。
-- 規約案は`development/`、事実・仕組みは`domain/`、外部接続境界は`external-pipeline/`、未整理は`inbox/`、作業中の短期資料は`temp/`に置く。
+- 規約案は`development/`、事実・仕組みは`domain/`、外部接続境界は`external-pipeline/`、未整理は`inbox/`、作業中の短期資料は`temp/`に置く。配布するAgent Pluginとそのテストは`plugins/`と`tests/`に置き、Vaultの検証ツール（`meta/tools/`）と区別する。
 - **汎用ノートに`unity_versions`を付与しない。** 参照した公式マニュアルの版・普段使うEditor版・eBookの対象版は、その知識の適用Versionではない。公式URLの版は出典として保持し、必要なAPIやPackageのVersion依存だけ本文で局所的に示す。
 - `domain/version/`はRelease間の差分だけ。Release系統 `"6000.3"` と完全Editorバージョン `"6000.3.12f1"` を混同しない。存在しないVersion資料を埋めるために生成しない。
 

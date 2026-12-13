@@ -1,0 +1,12 @@
+{
+  "name": "unitykb",
+  "interface": {"displayName": "UnityKB"},
+  "plugins": [
+    {
+      "name": "unitykb",
+      "source": {"source": "local", "path": "./plugins/unitykb"},
+      "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"},
+      "category": "Developer Tools"
+    }
+  ]
+}
