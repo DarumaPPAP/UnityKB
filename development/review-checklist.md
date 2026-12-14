@@ -23,6 +23,9 @@ sources:
 - [ ] 要求上の責務・Owner・Change Axisと型の境界が対応し、過剰分割・過剰統合・重複状態がない。
 - [ ] 管理・制御等の実在する責務に適したRoleが選ばれ、不要な転送層や依存がない。
 - [ ] File / Folder構成が責務・依存方向に対応し、数や名称自体を設計目標としていない。
+- [ ] 新規・変更対象の型名とファイル名を[Type Naming Standards](type-naming-standards.md)・[Coding Standards](coding-standards.md#class)に照合した。抽象的なRoleが責務の曖昧さや不要な分割を隠していない。Enum / Structの型名形式をC#ファイル名に流用していない。
+- [ ] 設計書では型一覧、File / Folder配置、依存関係、実行順序、状態遷移・Ownershipの記述が整合している。
+- [ ] [Architecture判断のReview判定](architecture-decision-policy.md#reviewの判定と収束)に従い、修正必須事項と未決定仕様・改善候補・実装時判断・Evidence Requiredを区別した。再Reviewでは採用済みDecisionと過去の指摘への対応理由を照合し、変更を要求する具体的な根拠がある。
 
 ## C#
 
