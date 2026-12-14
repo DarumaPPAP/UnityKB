@@ -31,10 +31,10 @@ Namingは **Class / Function / Variable** の3区分で適用する。いずれ�
 Class、Struct、Interface、Enum、Unity Component、Editor拡張等の**Type名**と、そのTypeを所有する**C#ファイル名**を扱う。新規TypeやLayerの必要性を命名都合から逆算しない。
 
 - Class / Interface / 通常のType名は`PascalCase`。enum typeは`E_UPPER_SNAKE_CASE`、struct typeは`S_UPPER_SNAKE_CASE`を維持する。**新規の独自TypeはClassを既定**とし、Struct / readonly structは後述の採用条件を満たす場合に限る。採用が決まったStructについて、値の不変性が必要なら`readonly struct`を検討する。
-- Type / Responsibility / File Structureを先に確定する。既存Ownerで実現できる場合、新規Typeを増やさない。
+- Type / Responsibility / File / Folder Structureを先に確定する。既存Ownerに自然に属する責務は再利用し、独立した責務は適切に分離する。
 - Subjectと主要Roleを必要な範囲で表し、`Manager` / `Controller` / `Service` / `System`等のSuffixを積み重ねない。実際に所有する責務がなければRoleを付けない。
 - Namespace、既存のFeature名、Directory名のContextを無条件に繰り返さない。一方、Typeの利用箇所で区別が必要なSubjectは残す。
-- 新規C#ファイルには実在するSplit Reasonを要求する。UnityのPrimary Typeを持つファイルは原則そのType名と一致する`<TypeName>.cs`とし、File名に別の説明語を付加しない。複数補助Typeを含むファイルはPrimary Type / 実際の責務で命名する。
+- 新規C#ファイルには実在するSplit Reasonを要求する。ファイル名は型名のCase Conventionとは区別し、原則`PascalCase.cs`とする。独立ファイルが必要なEnum / Structも、型名の`E_` / `S_`やUPPER_SNAKE_CASEをファイル名には持ち込まない。UnityのPrimary Typeを持つファイルは原則そのType名と一致する`<TypeName>.cs`とし、File名に別の説明語を付加しない。複数補助Typeを含むファイルはPrimary Type / 実際の責務で命名する。既存Project・Unity・外部APIのファイル名契約は優先する。
 - 長さ（33文字以上等）はReview Triggerであり、短縮・Failを文字数だけで決めない。冗長な修飾語はまず削除を検討する。
 
 | 冗長な例 | 必要十分な候補 | 条件 |
@@ -43,6 +43,8 @@ Class、Struct、Interface、Enum、Unity Component、Editor拡張等の**Type�
 | `ShaderVariantCollectionAnalysisManager` | `ShaderVariantAnalyzer` | Shader Variantの分析が責務 |
 | `CameraDebuggingCameraStateTracker` | `CameraStateTracker` | `CameraDebugging` namespace内 |
 | `PlayerHealthValueManagementController.cs` | `PlayerHealth.cs` | Primary Typeを`PlayerHealth`へ新規設計する場合 |
+| `S_PLAYER_INPUT.cs` | `PlayerInput.cs` | `S_PLAYER_INPUT`型に独立ファイルが必要な場合。型名は維持する |
+| `E_STAGE_STATE.cs` | `StageState.cs` | `E_STAGE_STATE`型に独立ファイルが必要な場合。型名は維持する |
 
 Semantic Type Namingの詳細正本は`development/type-naming-standards.md`。新規Type、Architecture ProposalのPlanned Type、明示的Renameに適用する。既存Typeを触るだけのLocal Fixには無条件にNaming Reviewを発火させない。
 
@@ -256,7 +258,7 @@ _defaultAntiAliasing = _cameraData.antialiasing;
 
 新規Type / Interface / Layer / Fileを追加する前に`development/engineering-design-principles.md`を適用する。
 
-- KISS → YAGNI → Cohesion / SRP → Proven DRY → Conditional SOLIDの順で判断する。
+- 設計判断順序は[設計原則](engineering-design-principles.md#3-core-decision-order)を正本とする。責務・Ownership・Cohesionを特定してから、その境界に対するKISS / YAGNI等を適用する。
 - Prefer explicit ownership and lifetime, but do not invent ownership state that the requested local behavior does not need.
 - Use Minimum Cohesive Solution First for local behavior and small features.
 - DRYは見た目の重複ではなく、同一Knowledge / Change Reasonの実在する重複にのみ適用する。
@@ -268,12 +270,12 @@ _defaultAntiAliasing = _cameraData.antialiasing;
 - Unity APIまたは既存Domain ObjectがSource of Truthを持つ状態を、理由なくprivate fieldへ複製しない。
 - Unity上で独立してアタッチ、生成、参照されるMonoBehaviour、ScriptableObject、EditorWindow等は原則1 File 1 Primary Unity Typeとする。
 - private補助型、Feature専用Enum、Result、Comparer、Job、ECS Component、Tag、Aspect、System専用型を無条件に別ファイルへ分離しない。
-- 新規C#ファイルにはowner、lifetime、execution boundary、confirmed reuseまたはindependent contractのSplit Reasonを要求する。
+- 新規C#ファイルの粒度は[Architecture判断](architecture-decision-policy.md#8-file-split-reasons)に従う。独立した責務・変更軸は分割理由となる。File数だけを減らすための責務統合は行わない。
 - hypothetical reuse、Pattern適合、Mock可能性、行数だけを分離理由にしない。
 - Do not add mutable static state, static events, Singleton or Service Locator.
 - Do not create `Manager`, `Controller`, `Util`, `Common`, `Helper` without a precise responsibility.
-- Controller、Manager、Serviceは状態、順序、Lifetime、Resource、複数参加要素の調停を所有しない場合は作成しない。
-- Do not add Profile/Controller/Platform abstraction unless the specification requires it.
+- Manager / Controller / Service等は[Architecture判断のRole契約](architecture-decision-policy.md#11-controller-manager-and-service)に従い、実在する管理・制御・機能提供の責務があれば採用する。単純な転送やPattern名だけの層は追加しない。
+- Do not add Profile/Platform abstraction unless the specification requires it.
 - 1実装しかないInterfaceは、外部境界または実在するVariation Axisがなければ作成しない。
 - ScriptableObjectは独立したAsset Identity、共有、差し替え、Authoring要件がある場合だけ作成する。
 - Do not change public API, serialized names/types, enum values, save formats or file names without compatibility analysis.

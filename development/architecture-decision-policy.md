@@ -13,33 +13,15 @@ sources:
 
 Unityの設計をMVP、Clean Architecture、Controller、ScriptableObject、ECS等の名称から開始せず、問題の規模、所有権、Lifetime、変更軸、データ配置、実行方式から決定する。
 
-このPolicyは、過剰なC#ファイル分割と不要な抽象化を防ぎながら、問題規模に応じて思考量そのものを切り替えるための判断契約である。
+このPolicyは、必要な責務境界を決定し、過剰分割・過剰統合・不要な抽象化を防ぎながら、問題規模に応じて設計の深さを切り替えるための判断契約である。
 
 設計原則のCanonical Sourceは`development/engineering-design-principles.md`とする。
 
 ## Engineering Principles Gate
 
-Architecture候補やPatternを比較する前に、次の順序で判断する。
+設計原則の[Core Decision Order](engineering-design-principles.md#3-core-decision-order)に従い、責務・所有権・変更軸を先に特定する。既存OwnerやUnity APIの利用、KISS / YAGNI、条件付きの抽象化は、その責務境界を満たす候補に対して判断する。
 
-```text
-Requirement / Existing Owner
-↓
-KISS — Simplest Cohesive Solution
-↓
-YAGNI — No Speculative Structure
-↓
-Cohesion / SRP
-↓
-Proven Knowledge Duplication
-↓
-Conditional SOLID
-```
-
-- KISSとYAGNIをSOLIDより先に適用する。
-- DRYはSyntax similarityではなく、実在する同一Knowledge / Change Reasonの重複に対してのみ適用する。
-- SRPはProperty単位のType分割を要求しない。
-- OCP / LSP / ISP / DIPは、実在するVariation、Inheritance / Interface、Boundary、Dependency理由がある場合だけ評価する。
-- Type / File Structureを確定した後にNamingを行う。Naming GateがArchitecture判断を逆方向に支配してはならない。
+Feature / Systemの構造を決める前に、[Architecture Standards](architecture-standards.md)の関連する責務・File / Folder粒度を確認する。型の役割と構造が決まった後に[Type Naming Standards](type-naming-standards.md)を適用する。設計のみの依頼でも適用する。
 
 ## 2. Default: Minimum Cohesive Solution First
 
@@ -100,13 +82,13 @@ Local Behaviorは後述のFast Pathを使用し、成立する場合はSystem級
 - 必要時のみPlain C# Logic
 - 独立Assetとして価値がある場合のみScriptableObject
 
-複数参加要素、独立Lifetime、実在するChange Axisが現れた場合にのみ構造を増やす。
+Feature内の独立した責務・Change Axis・Owner・Lifetimeに応じて型を分離する。単一の凝集した責務は既存ComponentまたはPlain C# Typeで解決し、必要な管理・制御Typeは採用する。
 
 ### System
 
 複数Feature、Scene、Resource、外部入力を調停する。
 
-CoordinatorまたはControllerは、状態、順序、Lifetime、Resourceのいずれかを実際に所有する場合だけ許可する。
+管理・制御・調停が必要なSystemでは、§11に従いManager / Controller / Coordinator等へその責務を割り当てる。System全体を所有することと、各機能の内部ルールを一つのTypeで実装することは区別する。
 
 ### Project Infrastructure
 
@@ -252,9 +234,11 @@ Unity APIまたは既存Domain ObjectがSource of Truthを持つ場合、同じ�
 | Requirement Surface（同じGameObjectのCamera） | `[SerializeField] private Camera _target;` と任意Target選択を新設 | `Camera camera = GetComponent<Camera>();` | 同じGameObjectのCameraが必須なら直接取得。別GameObject指定が要求ならSerialized参照を評価。 |
 | No Extra State（現在の有効状態） | `bool isVisible = _cachedActive;` | `bool isVisible = gameObject.activeInHierarchy;` | 親を含む現在の有効状態はUnityが正本。履歴や差分取得には別の保持理由がある。 |
 
-## 8. Hard Split Reasons
+## 8. File Split Reasons
 
-新しいC#ファイルには最低一つの理由が必要である。
+Typeの責務境界を先に決定し、独立したTypeを配置するFileの粒度を選ぶ。新しいC#ファイルには次のような実在理由が必要である。
+
+- 独立した凝集責務またはChange Axisを持つ
 
 - Unity上で独立してアタッチするMonoBehaviour
 - 独立して生成または参照するScriptableObject
@@ -270,7 +254,7 @@ Unity APIまたは既存Domain ObjectがSource of Truthを持つ場合、同じ�
 - 独立テスト価値の高い複雑なロジック
 - 独立した性能計測またはJob依存を持つ
 
-該当しない型は、Primary Typeと同一ファイルまたは既存責務へ統合する。
+分割理由のないFeature-local補助型は、Primary Typeと同一ファイルに配置できる。Typeの責務まで統合する場合は同一の凝集責務であることを確認する。独立した責務をFile数削減だけのために一つのTypeへ統合しない。
 
 ## 9. One Primary Unity Type per File
 
@@ -300,20 +284,11 @@ Unity上で独立してアタッチ、生成、参照される次の型は、原
 
 複数のpublic Unity Object型を一つのファイルへ詰め込むことを推奨する規則ではない。
 
-## 10. Soft Review Gates
+## 10. Structure Review
 
-数値は上限ではなく、分割理由を再確認するTriggerである。
+File数・行数は規模を把握するための情報であり、合否や追加承認の閾値にしない。Local Behaviorの単一Component候補はFast Pathとして維持する。Feature / Systemの構成は実際の責務と依存関係から決める。
 
-| Scope | Initial shape | Review trigger |
-|---|---:|---:|
-| Local Behavior | src/unityagent/runtime 1 | 2ファイル超 |
-| Small Feature | src/unityagent/runtime 1～2 | src/unityagent/runtime 3ファイル超 |
-| Profile Feature | src/unityagent/runtime 1～2 + Profile 1 | 合計4ファイル超 |
-| Medium System | 3～6 | 6ファイル超 |
-| RendererFeature | C# 2前後 + Shader | C# 4ファイル超 |
-| ECS Feature | src/unityagent/runtime 1 + Authoring 1 | 合計3ファイル超 |
-
-Triggerを超えた場合、各ファイルについてResponsibility、Owner、Lifetime、Consumers、Split Reason、統合不可理由を提示する。
+設計時に、異なる変更理由を一つの型に集約していないか、同一の凝集責務を無用に細分化していないか、Folderが機能・契約の境界と対応しているかを確認する。同一Featureで抽象的なRole名が増え、各型を名前から識別しにくい場合は、命名変更より先に型の必要性、責務の重複、転送層、Ownership、Lifetime、凝集性を再評価する。単語や個数だけで型を廃止・追加・改名しない。
 
 ### 対比例：FileとScope
 
@@ -325,27 +300,30 @@ File配置例。型名やFile数自体を採用基準にしない。
 | 独立したOwner/Lifetime | `Hud.cs` に戦闘状態・UI・終了判定を集約 | `BattleState.cs` / `BattleHud.cs` | 独立テストする戦闘状態とScene上の表示を分ける。 |
 | Primary Unity Type | `Actors.cs` に独立Attachする `PlayerMovement` と `EnemyMovement` | `PlayerMovement.cs` / `EnemyMovement.cs` | 独立Componentは各Primary TypeのFileへ。Feature-local Enum等は同居可能。 |
 
+### Reviewの判定と収束
+
+- 現行設計が要求・適用規約・既存契約を満たすかを評価する。別の成立する設計が存在すること、依存先が多いこと、複数の変更例を挙げられることだけを修正必須の根拠にしない。具体的な責務の逸脱、変更影響、契約の不整合と、修正の利益・代償を比較する。
+- 指摘を、修正必須の欠陥・規約違反、仕様上の未決定、実装時に判断する事項、任意の改善候補、実測を要する事項に区別する。未決定事項は現在の設計の成立を妨げる場合だけ、その影響と必要なDecisionを明示する。仮案を確定仕様に変えない。
+- 独立Reviewでは現行成果物を先入観なく評価したうえで、採用済みDecision・過去の指摘と対応理由・有効なEvidenceを照合する。確定済みDecisionを変更する提案には、新たに確認した根拠と現行案との比較を示す。以前のReviewと異なる判断をする場合は相違理由を明示する。
+- 修正は根拠のある問題の範囲に限定する。要求・規約・契約を満たし、未解決の修正必須事項がなければ合格とする。任意の改善候補や実装・実測段階の判断だけを理由に再設計を繰り返さない。
+
+**対比例**：HUDが必要な読み取り値を各Ownerから直接取得する案と、進行側が値を渡す案はどちらも条件次第で成立する。直接参照を減らすために進行側へ表示項目固有の処理を移し、次のReviewで逆方向へ戻すことを繰り返さない。依存の種類、表示変更の影響範囲、既存の接続契約を比較し、現在の要求を満たす案を選ぶ。
+
 ## 11. Controller, Manager and Service
 
-作成を許可する条件:
+現在の要求に管理・制御・調停・機能提供の責務がある場合、その責務に適したRoleを採用する。名称や型の存在自体を抑制しない。Stateや複数参加者の存在、性能実測をすべてのRoleの必須条件にしない。
 
-- 2つ以上の独立した参加要素を調停する
-- 実行順序を所有する
-- Feature全体の状態遷移を所有する
-- Resource生成と解放を所有する
-- SceneをまたぐLifetimeを持つ
-- 複数入力を統合する
-- Subsystem間の整合性を保証する
-- Failure、Retry、Cancellationを所有する
+| Role | 責務と採用条件 |
+| --- | --- |
+| Manager | 管理対象の登録・解除、複数Instance・Resource・状態の管理、管理対象のLifetimeや整合性の所有。 |
+| Controller | 入力・Commandに基づく対象の挙動制御、Flow・実行順序・状態遷移の制御。単一対象の制御でも独立した責務があれば成立する。 |
+| Coordinator | 独立した機能・Subsystem間の順序・協調・整合性を担う。 |
+| Service | 明確なApplication / Feature境界を跨ぐCapabilityを提供する。 |
+| System | ECSまたはProjectで定義された処理体系・Subsystemの実行責務。 |
 
-禁止:
+Manager / Controllerが管理対象自身の固有ルールや表示、保存方式などまで引き受ける必要はない。単純な転送だけのRole、同じ責務の重複、名前やPatternだけを理由とした層は追加しない。状態を保持しないことだけを理由に実際の制御・調停責務を否定しない。
 
-- 一つの依存先へ処理を転送するだけ
-- Stateや順序を持たない
-- 名前を付けるためだけ
-- Pattern構造を完成させるためだけ
-
-`Manager`、`Controller`、`Coordinator`、`Service`、`System`という名前自体は責務の証明にならない。
+例: Playerの入力と移動制御を担うPlayerController、敵の登録・解除と出現管理を担うEnemyManagerは、該当要求があれば正当な設計候補である。責務に応じたRoleの命名は[Type Naming Standards](type-naming-standards.md#11-manager--controller--service--system)を適用する。
 
 ### 対比例：調停者
 
@@ -561,7 +539,7 @@ EnemyMovementEcs.cs
 
 ## 16. Architecture Decision output
 
-Local Behavior Fast Pathで完結しないFeature / System以上では次を含む。
+Local Behavior Fast Pathで完結しないFeature / System以上のArchitecture判断では次を含む。構造設計のみの依頼では、要求と責務、型、File / Folder配置、主要依存、重要な判断を提示し、依頼範囲外の実装・実行検証・検証基盤を追加しない。
 
 1. Goal
 2. Scope
@@ -571,7 +549,7 @@ Local Behavior Fast Pathで完結しないFeature / System以上では次を含�
 6. Candidate Architectures
 7. Selected Architecture
 8. Rejected Alternatives
-9. File Plan
+9. Type / File / Folder Plan
 10. Types Kept in the Same File
 11. Intentionally Not Created Types
 12. Dependency Direction
@@ -580,4 +558,4 @@ Local Behavior Fast Pathで完結しないFeature / System以上では次を含�
 15. Validation Plan
 16. Re-evaluation Conditions
 
-File Planでは、各新規ファイルのPrimary Type、Responsibility、Owner、Lifetime、Consumers、Split Reasonを記載する。
+Type / File / Folder Planでは、各型の責務・配置・主要依存と、重要な分割・統合理由を示す。Owner、Lifetime、Consumers等は判断に関係する範囲で明確にする。既存の設計書や回答にまとめ、同じ判断のためだけに別資料を要求しない。

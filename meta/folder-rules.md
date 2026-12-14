@@ -12,6 +12,8 @@ status: reviewed
 | --- | --- |
 | 個人が守るC#・設計・テスト・Renderingの規約 | `development/` |
 | Vault自身の構造/書式/設定/決定 | `meta/` |
+| 配布・導入するAgent Pluginの実装 | `plugins/<plugin-name>/` |
+| Pluginの配布対象外の回帰テスト | `tests/` |
 | 未整理・根拠未確認・疑問 | `inbox/` |
 | Blender等とUnityとの入出力、外部連携境界 | `external-pipeline/` |
 | 特定Task中の短期作業メモ | `temp/`（Git除外） |

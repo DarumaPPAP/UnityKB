@@ -28,5 +28,7 @@ jobs:
         run: python -m pip install -r meta/tools/requirements-test.txt
       - name: Test validator
         run: python -m pytest -q meta/tools/tests
+      - name: Test UnityKB Plugin
+        run: python -m pytest -q tests/test_unitykb_plugin.py
       - name: Check Vault (S1-S10, GitHub origin URL only)
         run: python meta/tools/check_vault.py
