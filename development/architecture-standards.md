@@ -18,7 +18,7 @@ sources:
 - Feature / System以上ではOwnership、Lifetime、Change Axisを必要な深さで確認する。
 - Separate configuration, orchestration, runtime execution and evidence collection when their responsibilities, owners, lifetimes or change axes differ. Shared lifetime alone is not a reason to merge independent responsibilities.
 - Prefer explicit dependencies over global lookup, service locators or mutable static state.
-- Use Controller or Manager when current requirements establish a control or management responsibility; do not require performance measurements to justify that responsibility. Pool/Cache/DI/Fallback/Debug layers require a concrete reason; performance claims require evidence.
+- Use Controller or Manager when current requirements establish a control or management responsibility; do not require performance measurements to justify that responsibility. Do not introduce Pool/Cache/DI/Fallback/Debug layers without a requirement and measurable benefit.
 - Keep one primary responsibility per type and one primary hypothesis per patch.
 - Pattern names, future possibilities and file line counts are not architecture evidence.
 - ユーザーが指定した具体対象を、将来再利用だけを理由に一般化しない。

@@ -404,7 +404,7 @@ EnemyMovementEcs.cs
 
 ## 16. Architecture Decision output
 
-Local Behavior Fast Pathで完結しないFeature / System以上では、依頼の成果物と設計判断に必要な項目を次から選ぶ。実装を伴う主要Architecture判断では、採用理由、依存・所有・互換性、必要な検証を省略しない。構造設計のみの依頼では、要求と責務、型、File / Folder配置、主要依存、重要な判断を提示し、未依頼の実装・検証基盤・詳細な作業記録を追加しない。
+Local Behavior Fast Pathで完結しないFeature / System以上のArchitecture判断では次を含む。構造設計のみの依頼では、要求と責務、型、File / Folder配置、主要依存、重要な判断を提示し、依頼範囲外の実装・実行検証・検証基盤を追加しない。
 
 1. Goal
 2. Scope
