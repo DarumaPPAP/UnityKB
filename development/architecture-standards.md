@@ -16,9 +16,9 @@ sources:
 - Prefer the minimum cohesive solution that satisfies the confirmed requirements.
 - Local BehaviorではUnity Lifecycle、既存Component、既存Callbackによる直接解決を最初に評価する。
 - Feature / System以上ではOwnership、Lifetime、Change Axisを必要な深さで確認する。
-- Separate configuration, orchestration, runtime execution and evidence collection only when those responsibilities have different owners, lifetimes or change axes.
+- Separate configuration, orchestration, runtime execution and evidence collection when their responsibilities, owners, lifetimes or change axes differ. Shared lifetime alone is not a reason to merge independent responsibilities.
 - Prefer explicit dependencies over global lookup, service locators or mutable static state.
-- Do not introduce Controller/Manager/Pool/Cache/DI/Fallback/Debug layers without a requirement and measurable benefit.
+- Use Controller or Manager when current requirements establish a control or management responsibility; do not require performance measurements to justify that responsibility. Do not introduce Pool/Cache/DI/Fallback/Debug layers without a requirement and measurable benefit.
 - Keep one primary responsibility per type and one primary hypothesis per patch.
 - Pattern names, future possibilities and file line counts are not architecture evidence.
 - ユーザーが指定した具体対象を、将来再利用だけを理由に一般化しない。
@@ -40,8 +40,9 @@ sources:
 
 Use Minimum Cohesive Solution First for local behavior and small features.
 
-Create a new C# file only when at least one split reason exists:
+Create a new C# file when a real split reason exists:
 
+- independent cohesive responsibility or change axis
 - independent Unity component or asset
 - different owner or lifetime
 - Runtime / Editor boundary
@@ -56,7 +57,13 @@ Unity上で独立してアタッチ、生成、参照されるMonoBehaviour、Sc
 
 Do not mechanically split private helpers, feature-local enums, results, comparers, jobs, ECS components, tags, aspects, system-local types or RenderGraph PassData into separate files.
 
-Do not split by line count alone. When a small feature exceeds its normal file shape, document responsibility, owner, lifetime, consumers, split reason and why co-location is insufficient.
+Do not choose structure by line count or file count alone. Distinguish Type boundaries from file placement. Keep tightly related internal types together where appropriate; separate independent primary responsibilities without imposing a fixed count.
+
+## Folder structure
+
+既存Projectの構成・命名・Assembly・Package・Unity Editor / Runtime境界を優先する。新規構成では、FeatureやSubsystemの責務と関連する型を近くに配置し、開発者が変更対象を容易に特定できる構成を選ぶ。Feature内部の階層は実際の責務・規模に応じて作る。
+
+型のSuffixだけでProject全体を機械的に分類しない。平坦な構造、Feature単位、Layer単位等は、現在の責務境界・依存方向と探索性で判断し、特定の構成を一律に強制しない。空の階層、不要な共通Layer、Folder数削減を目的とした統合は行わない。
 
 ## Requirement surface
 
@@ -81,18 +88,7 @@ CacheやPrevious Stateは、変更検出、高コスト取得回避、履歴、F
 
 ## Abstraction policy
 
-Controller, Manager, Coordinator or Service is allowed only when it owns at least one of:
-
-- two or more independent participants
-- execution order
-- feature state transition
-- resource creation and release
-- cross-scene lifetime
-- multiple input integration
-- subsystem consistency
-- failure, retry or cancellation
-
-Do not create pass-through orchestration types.
+Manager / Controller / Coordinator / Serviceの採用判断は[Architecture Decision Policy §11](architecture-decision-policy.md#11-controller-manager-and-service)を正本とする。管理・制御等の責務を表す型は、現在の要求に適合するなら使用する。管理責務と個別対象の状態・挙動、ゲームルールと表示は必要に応じて分離する。単純な転送だけの層は追加しない。
 
 Interface is allowed for real multiple implementations, platform/backend variation, external SDK boundary, package public contract, external I/O replacement or different implementation lifetime. A single implementation and hypothetical future reuse are insufficient.
 
@@ -147,6 +143,71 @@ RendererFeature configures and registers passes. RenderPass declares inputs, out
 
 Before adding a Shader Pass, evaluate RendererFeature filtering, RenderQueue, Layer, ShaderTag, RendererList and reuse of Depth/MotionVectors/Shadow/Meta passes.
 
+## Structure examples
+
+以下は記載した要求のもとでの対比例であり、ファイル数・Role名を固定するテンプレートではない。
+
+### 複数Featureを持つゲーム
+
+要求: プレイヤー操作、敵の出現と個体挙動、戦闘ルール、戦闘進行、HUD、ゲーム進行、保存。各機能の仕様変更が独立しており、複数の敵を管理する。
+
+**Bad — 過剰統合**
+
+```text
+Scripts/
+├── Game.cs         # 進行、入力、保存
+├── Battle.cs       # Player、敵生成、敵AI、武器、戦闘進行
+└── Display.cs      # HUD、ダメージ計算ルール
+```
+
+独立した変更理由が集中し、戦闘ルールが表示へ漏れている。共通のSceneやLifetimeであることだけでは統合理由にならない。
+
+**Bad — 過剰分割**
+
+```text
+Player/
+├── IPlayerInputProvider.cs
+├── PlayerInputProvider.cs
+├── PlayerInputForwarder.cs
+├── PlayerMovementController.cs
+├── PlayerMovementService.cs
+└── PlayerMovementFactory.cs
+```
+
+単一のプレイヤー入力・移動制御だけが要求され、切替や独立した境界がない場合、転送層・Factory・Interfaceは不要。
+
+**Good — 凝集した責務に基づく構成例**
+
+```text
+Scripts/
+├── Game/
+│   └── GameManager.cs
+├── Player/
+│   └── PlayerController.cs
+├── Enemy/
+│   ├── EnemyManager.cs
+│   └── EnemyController.cs
+├── Battle/
+│   ├── BattleController.cs
+│   └── DamageCalculator.cs
+├── UI/
+│   └── BattleHudController.cs
+└── Save/
+    └── SaveManager.cs
+```
+
+GameManagerはゲーム進行、PlayerControllerはプレイヤー操作、EnemyManagerは出現・登録解除、EnemyControllerは個体挙動、BattleControllerは戦闘進行、DamageCalculatorは独立した計算ルール、BattleHudControllerは表示制御、SaveManagerは保存対象と保存処理の管理を担う。HUDは戦闘側の値を利用し、計算ルールを再実装しない。GameManagerが他Featureの内部処理を引き取らない。要求の規模・所有・依存が異なる場合は型の粒度も変える。
+
+### Scopeごとの判断例
+
+| 要求・条件 | Bad | Good |
+| --- | --- | --- |
+| Local Behavior: 既存CameraのFOVを有効期間中だけ変更・復元 | 専用Manager、Interface、Profileを追加 | 既存Cameraと一つのComponentに凝集 |
+| UI: 戦闘と表示に独立した変更理由がある | HUDが戦闘ルールを所有・再計算 | 戦闘側がルールと状態を所有し、HUDは値を表示する |
+| Editor: 独立して利用するAsset操作とWindow表示 | Windowに全操作・データ契約を集中、またはButtonごとに層を追加 | Windowは操作受付と表示、独立したAsset操作は明確な責務に分ける |
+| Rendering: RendererFeatureと独立したPassの実行・Resource契約 | 設定・GPU処理・Resource管理を一つの責務とみなす | 既存RendererFeature / RenderPass / Shader契約に従い、必要な責務を分ける |
+| DOTS: 単一FeatureのQuery・System専用Job・Component | 全補助型を機械的に別ファイルへ分割 | Feature / Query / System Groupと依存に応じて配置する |
+
 ## Architecture decision output
 
 Local Behaviorは次へ縮小する。
@@ -167,7 +228,7 @@ Feature / System以上の新規Architecture workは必要に応じて次を報�
 - compared candidates
 - selected architecture
 - rejected alternatives
-- file plan and split reasons
+- type / file / folder plan and important split or co-location reasons
 - types intentionally kept together
 - types intentionally not created
 - dependency direction
