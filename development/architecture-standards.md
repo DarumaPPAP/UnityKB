@@ -86,6 +86,46 @@ Unity APIまたは既存Domain ObjectがSource of Truthを持つ状態を、理�
 
 CacheやPrevious Stateは、変更検出、高コスト取得回避、履歴、Frame境界Snapshot等の実在理由がある場合だけ追加する。
 
+### 対比例：State ownership
+
+要求：戦闘側がHPを所有し、外部UIは読み取る。変更は所有者の戦闘ルールに限定する。
+
+**Bad Code**
+
+```csharp
+public int Health;
+```
+
+**Good Code**
+
+```csharp
+public int Health { get; private set; }
+```
+
+public fieldではConsumerもHPを変更できる。公開配列はreadonlyでも要素を書き換えられる。例えば戦闘Ownerが値型の敵状態を保持し、描画側が個々の現在値を読む契約の場合は次のように比較できる。
+
+**Bad Code（配列の変更権限を公開）：**
+
+```csharp
+public readonly S_ENEMY[] Enemies = new S_ENEMY[MAX_ENEMIES];
+```
+
+**Good Code（Ownerだけが配列を更新）：**
+
+```csharp
+private readonly S_ENEMY[] _enemies = new S_ENEMY[MAX_ENEMIES];
+
+/// <summary>
+/// 指定位置の敵の現在状態を値として返す。
+/// </summary>
+public S_ENEMY GetEnemy(int index)
+{
+	return _enemies[index];
+}
+```
+
+S_ENEMYは可変参照を含まない値型、indexは別途既存契約で有効範囲内とする。値のコピーが問題になる大量処理では、読取契約・Snapshot等の方式を比較する。API境界の必要性とHot Pathコストを確認し、Getterやコピーを無条件に増やさない。
+
 ## Abstraction policy
 
 Manager / Controller / Coordinator / Serviceの採用判断は[Architecture Decision Policy §11](architecture-decision-policy.md#11-controller-manager-and-service)を正本とする。管理・制御等の責務を表す型は、現在の要求に適合するなら使用する。管理責務と個別対象の状態・挙動、ゲームルールと表示は必要に応じて分離する。単純な転送だけの層は追加しない。
@@ -136,6 +176,44 @@ For managed, native and GPU resources, document as needed by the problem scale:
 - release/disposal responsibility
 
 Local BehaviorでUnity自身が所有するComponent状態まで重複して管理表へ展開しない。
+
+### 対比例：Runtime ownership
+
+要求：Componentが起動時に生成したTexture2Dを自身の表示に利用する。_textureは自身が生成したResourceのみを参照する。
+
+**Bad Code**
+
+```csharp
+/// <summary>
+/// 表示用テクスチャを生成する。
+/// </summary>
+private void Awake()
+{
+	_texture = new Texture2D(128, 128);
+}
+```
+
+**Good Code**
+
+```csharp
+/// <summary>
+/// 表示用テクスチャを生成する。
+/// </summary>
+private void Awake()
+{
+	_texture = new Texture2D(128, 128);
+}
+
+/// <summary>
+/// 自身が生成したテクスチャを解放する。
+/// </summary>
+private void OnDestroy()
+{
+	Destroy(_texture);
+}
+```
+
+生成者と解放者を一致させる。Scene/Prefabから参照した共有AssetまでDestroyしない。AddressablesやNativeContainer等は既存Release/Dispose契約に従う。
 
 ## Rendering architecture
 
@@ -207,6 +285,12 @@ GameManagerはゲーム進行、PlayerControllerはプレイヤー操作、Enemy
 | Editor: 独立して利用するAsset操作とWindow表示 | Windowに全操作・データ契約を集中、またはButtonごとに層を追加 | Windowは操作受付と表示、独立したAsset操作は明確な責務に分ける |
 | Rendering: RendererFeatureと独立したPassの実行・Resource契約 | 設定・GPU処理・Resource管理を一つの責務とみなす | 既存RendererFeature / RenderPass / Shader契約に従い、必要な責務を分ける |
 | DOTS: 単一FeatureのQuery・System専用Job・Component | 全補助型を機械的に別ファイルへ分割 | Feature / Query / System Groupと依存に応じて配置する |
+
+### 対比例：Rendering architecture
+
+| Bad Code | Good Code | 理由・適用条件 |
+| --- | --- | --- |
+| `_sharedMaterial.SetColor(colorId, color);` を各個体の独立色として上書き | `_renderer.SetPropertyBlock(_properties);`（色を設定済みのBlock） | 共有Materialを個体固有状態として変更しない。PropertyBlockとSRP Batcherの相性、個別Material・Instancing等はPipelineと実測で比較。 |
 
 ## Architecture decision output
 

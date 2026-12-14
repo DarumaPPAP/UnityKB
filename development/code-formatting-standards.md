@@ -67,6 +67,17 @@ var result = source.Where(IsValid).Select(Convert).ToArray();
 
 短いchainを1呼び出しごとに縦へ積まない。
 
+**Bad Code（短いchainの機械的改行）：**
+
+```csharp
+var result = source
+	.Where(IsValid)
+	.Select(Convert)
+	.ToArray();
+```
+
+**Good Code:** 上記の1行のchain。複雑な式の意味単位の分離を否定しない。
+
 ## 4. Conditions
 
 短い条件は1行にする。
@@ -102,6 +113,32 @@ if (canUpdate)
 条件を分離するときは、null判定、短絡評価、評価順序、評価回数、副作用、実行コスト、後続処理を維持する。元のコードで実行されなかった式を先に評価しない。
 
 開き括弧直後や行長だけを理由に条件を改行しない。
+
+### 対比例：短絡評価
+
+IsVisibleがnullを受け付けない契約の場合。
+
+**Bad Code**
+
+```csharp
+bool hasTarget = target != null;
+bool isVisible = IsVisible(target);
+if (hasTarget && isVisible)
+{
+	UpdateTarget(target);
+}
+```
+
+**Good Code**
+
+```csharp
+if (target != null && IsVisible(target))
+{
+	UpdateTarget(target);
+}
+```
+
+評価条件・順序・副作用を変えない。条件が長い場合も同様。
 
 ## 5. Arguments
 
@@ -164,6 +201,10 @@ public enum E_SAMPLE_STATE
 
 既存のenumを明示的に整形する場合も、各要素の識別子・数値・順序・公開契約を維持する。1要素1行への整形を理由にEnum値や参照先を変更しない。
 
+**Bad Code:** `public enum E_SAMPLE_STATE { Pending, Running, Complete }`
+
+**Good Code:** 上記の1要素1行の宣言。既存の値・順序を変えずEnum宣言リストだけを整形する。
+
 ## 7. Braces
 
 C#の波括弧はAllman Styleを基本とする。
@@ -183,6 +224,29 @@ Class、Method、Property body、Loop、Conditionも同様とする。
 - 継続行もProject規約がない限りTabで揃える。
 - 空白だけを使った擬似的な縦位置合わせは行わない。
 
+### 対比例：BracesとIndentation
+
+新規コードでProject固有の書式がない場合。
+
+**Bad Code**
+
+```csharp
+if (condition) {
+    Execute();
+}
+```
+
+**Good Code**
+
+```csharp
+if (condition)
+{
+	Execute();
+}
+```
+
+GoodはAllman StyleとTab。既存Projectの明示的書式規約が優先される。
+
 ## 9. Blank lines
 
 空行は責務ブロックの区切りに使用する。
@@ -193,6 +257,27 @@ Class、Method、Property body、Loop、Conditionも同様とする。
 - 意味の異なる処理ブロック間
 
 単一代入や連続する関連処理の間へ機械的に空行を入れない。
+
+### 対比例：空行
+
+同じ設定適用処理の連続した代入。
+
+**Bad Code**
+
+```csharp
+_camera.nearClipPlane = near;
+
+_camera.farClipPlane = far;
+```
+
+**Good Code**
+
+```csharp
+_camera.nearClipPlane = near;
+_camera.farClipPlane = far;
+```
+
+一つの意味を持つ処理を連続させ、異なる責務ブロックの境界には空行を使う。
 
 ## 10. Member order
 
@@ -211,6 +296,15 @@ MonoBehaviourの既定順は次とする。既存Projectに順序規約がある
 
 存在しない区分のために空の領域やregionを作らない。
 
+### 対比例：Member order
+
+新規MonoBehaviourでProject固有の順序規約がない場合。宣言の並びのみを例示する。
+
+| Rule | Bad Code | Good Code | 理由・適用条件 |
+| --- | --- | --- | --- |
+| 定数・設定・状態 | `_elapsed → _speed → MAX_COUNT` | `MAX_COUNT → _speed → _elapsed` | const、Serialized private、Runtime privateの順。 |
+| Lifecycle | `Update → OnDestroy → Awake` | `Awake → Update → OnDestroy` | Lifetimeを上から追える。実際のUnity呼出順を変えるものではない。 |
+
 ## 11. var
 
 型名が短く、Unity Object型やAPI Contractとして型を明示した方が読みやすい場合は明示型を優先する。
@@ -223,6 +317,12 @@ Camera camera = GetComponent<Camera>();
 
 `var`または明示型を機械的に全箇所へ強制しない。
 
+**Bad Code（型の明示を避けるためだけのvar）：** `var camera = GetComponent<Camera>();`
+
+**Good Code:** `Camera camera = GetComponent<Camera>();`（Unity Object型を明示した方が読みやすい場合）。
+
+var自体は禁じない。匿名型、長いGeneric型等の例外を維持する。
+
 ## 12. Attributes
 
 UnityのAttributeは原則1行1Attributeでtypeまたはfieldの直上へ置く。
@@ -234,6 +334,10 @@ public sealed class CameraAntiAliasingSwitcher : MonoBehaviour
 ```
 
 短いAttributeを横一列へ詰め込まない。
+
+**Bad Code:** `[DisallowMultipleComponent, RequireComponent(typeof(Camera))]`
+
+**Good Code:** 上記の1行1Attribute。Attributeの種類やComponent契約を変更しない。
 
 ## 13. Comments
 

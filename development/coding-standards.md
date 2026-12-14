@@ -48,6 +48,17 @@ Class、Struct、Interface、Enum、Unity Component、Editor拡張等の**Type�
 
 Semantic Type Namingの詳細正本は`development/type-naming-standards.md`。新規Type、Architecture ProposalのPlanned Type、明示的Renameに適用する。既存Typeを触るだけのLocal Fixには無条件にNaming Reviewを発火させない。
 
+#### 対比例：型とFileの命名
+
+既存命名契約がない新規型が対象。
+
+| Rule | Bad Code | Good Code | 理由・適用条件 |
+| --- | --- | --- | --- |
+| Enum型 | `enum WeaponKind` | `enum E_WEAPON_KIND` | 既存case conventionを適用。要素の書式はFormatting規約へ。 |
+| Struct（採用理由あり） | `struct HitData` | `struct S_HIT_DATA` | 値型の選択と命名は別判断。 |
+| Interface（必要性確定済み） | `SettingsStore` | `ISettingsStore` | Interfaceの契約を識別。 |
+| File | `CameraTools.cs` にPrimary Type `CameraStateTracker` | `CameraStateTracker.cs` | Primary Typeを識別。 |
+
 #### Namespace resolution
 
 Namespaceは実装前に、次の優先順位で確定する。
@@ -72,6 +83,12 @@ Namespaceは実装前に、次の優先順位で確定する。
 - 先頭または末尾が`.`のnamespace
 
 Root Namespaceが未設定または不明な場合、プレースホルダーを実名として補完しない。既存プロジェクト規約を確認するか、Root Namespaceなしの運用が明示されている場合はFeature名だけを使用する。
+
+**Bad Code:** `namespace RootNamespace.Inventory` をテンプレートからそのまま出力する。
+
+**Good Code:** `namespace MyGame.Inventory`（asmdef等からMyGameがRoot Namespaceと確認済みの場合）。
+
+既存Namespaceのある改修は保持する。MyGameを別Projectへ固定しない。
 
 #### Semantic type review
 
@@ -143,6 +160,21 @@ private void VisitHalfOpenRange(int beginIndex, int endIndex)
 }
 ```
 
+#### 対比例：関数・変数・境界
+
+上記の命名と境界規約を利用箇所で比較する。
+
+| Rule | Bad Code | Good Code | 理由・適用条件 |
+| --- | --- | --- | --- |
+| Function | `Update_Target()` | `UpdateTarget()` | 動作・対象を表し、アンダースコアを入れない。 |
+| Bool判定 | `Visible(target)` | `IsVisible(target)` | 判定結果を読み取れる名前。 |
+| 意味の区別 | `GetHealthRatio()` （内部で計算） | `CalculateHealthRatio()` | 取得と計算を混同しない。 |
+| private field / Local | `private int health;` / `int _index = 0;` | `private int _health;` / `int index = 0;` | FieldとLocalの区分を維持。 |
+| Const | `const int MaxCount = 10;` | `const int MAX_COUNT = 10;` | 新規constのcase convention。 |
+| min / max | `value >= minValue && value < maxValue` | `value >= minValue && value <= maxValue` | 両端を含む契約の場合。 |
+| first / last | `index < lastIndex` | `index <= lastIndex` | 末尾を含む範囲。 |
+| begin / end | `index <= endIndex` | `index < endIndex` | 半開区間。 |
+
 #### Data member documentation
 
 新規または明示的に修正するData Class、Serializableな設定型、ScriptableObject、DTO等の**データ保持を主目的とするType**では、各Field・Property（Serialized / Public / Privateを含む）に、値が**何を指すか**分かる日本語のコメントを付ける。名前の機械的な言い換えではなく、対象・意味・単位・値域・null許容・対応する外部データの列など、必要な情報を簡潔に記載する。Constructor ParameterはField / Propertyとの対応が曖昧な場合に`<param>`等で補足する。
@@ -188,6 +220,19 @@ public sealed class SampleRecord
 ```
 
 Data型以外のすべてのLocal Variableや通常処理にまで説明コメントを拡大しない。詳細なコメントの書き分けは`development/japanese-code-comment-standards.md`を参照する。
+
+**Bad Code（Data型のメンバー）：** `public int Count;`（何の個数か分からず、コメントもない）。
+
+**Good Code：**
+
+```csharp
+/// <summary>
+/// このレコードが使用された回数。
+/// </summary>
+public int UsageCount;
+```
+
+値の意味とコメントを一致させる。既存Serialized Fieldの改名はこの例だけを根拠に行わない。
 
 ## Formatting
 
@@ -249,6 +294,17 @@ _defaultAntiAliasing = _cameraData.antialiasing;
 
 根拠: [Microsoft Class / Struct選択](https://learn.microsoft.com/en-us/dotnet/standard/design-guidelines/choosing-between-class-and-struct)、[Microsoft static class](https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/classes-and-structs/static-classes-and-static-class-members)、[Unity Domain Reload](https://docs.unity3d.com/ja/current/Manual/domain-reloading.html)、[Unity MenuItem](https://docs.unity3d.com/ja/6000.0/ScriptReference/MenuItem.html)。
 
+#### 対比例：Class / Struct / Static
+
+型の選択が現在の契約と一致しているかを比較する。
+
+| Rule | Bad Code | Good Code | 理由・適用条件 |
+| --- | --- | --- | --- |
+| 共有可変Identity | `struct S_PLAYER_STATE` を複数Consumerに値渡し | `class PlayerState` をOwnerが保持 | 一つの共有状態ならコピーによる分裂を避ける。値の複製が要件ならStructを評価。 |
+| 同質の値の末尾交換 | `class HitSample` のみを候補に固定 | `S_HIT_SAMPLE[] samples` （値型の採用理由がある） | サイズ、コピー、default、Identity、実行基盤を確認。配列だからStructとはしない。 |
+| Staticな可変状態 | `public static int Health;` | `public int Health { get; private set; }` | 各Instanceの状態とLifetimeを分離。既存Static契約や例外は別途評価。 |
+| 純粋演算 | `new DistanceCalculator()` を状態のない一回の計算のために生成 | `Vector3.Distance(a, b);` | 標準APIを優先。必要な独自純粋関数のstatic利用まで否定しない。 |
+
 ## Local Behavior fast path
 
 一つのGameObjectまたはComponent内で完結する処理は、まず次の順で確認する。
@@ -286,6 +342,39 @@ _defaultAntiAliasing = _cameraData.antialiasing;
 
 例外処理規約の根拠（2026-12-09確認・ユーザー指定方針）: [Microsoft .NET 例外のベストプラクティス](https://learn.microsoft.com/ja-jp/dotnet/standard/exceptions/best-practices-for-exceptions)。参考: [Unity C#での例外処理（Zenn）](https://zenn.dev/ryuryu_game/articles/af16977920f361)、[try/catchの使用に関する議論（Reddit）](https://www.reddit.com/r/learnprogramming/comments/1qw9p7b/my_boss_says_trycatch_is_garbage_and_we_shouldnt/)。公式資料を根拠とし、記事・議論は参考扱いとする。
 
+### 対比例：予測可能な失敗
+
+要求：ユーザー入力の整数を検査し、不正なら既存のエラー表示経路へ渡す。
+
+**Bad Code**
+
+```csharp
+try
+{
+	int count = int.Parse(input);
+	ApplyCount(count);
+}
+catch (Exception)
+{
+	ShowInvalidInput();
+}
+```
+
+**Good Code**
+
+```csharp
+if (int.TryParse(input, out int count))
+{
+	ApplyCount(count);
+}
+else
+{
+	ShowInvalidInput();
+}
+```
+
+Badは通常の入力不正に例外を使い、ApplyCount自身の契約違反も入力不正に変換する。GoodはTry APIで分離する。具体的な回復処理を持つ限定的catchを否定しない。その他は[C# Anti-pattern Rules](csharp-antipattern-rules.md#correctness-and-contracts)を参照。
+
 ## Performance
 
 - Do not declare a pattern slow without frequency and evidence.
@@ -293,6 +382,10 @@ _defaultAntiAliasing = _cameraData.antialiasing;
 - New custom structs are opt-in rather than the default. If a value type is justified, evaluate identity, copy semantics, size, immutability, default validity, boxing and defensive copies; do not claim that structs are universally slow.
 - For Burst/Jobs, require unmanaged/blittable data and explicit NativeContainer ownership/dependency completion.
 - Editor success is not Player/IL2CPP proof.
+
+### 対比例：Performance
+
+[C# Anti-pattern RulesのAllocation and performance](csharp-antipattern-rules.md#allocation-and-performance)に頻度・割当・評価回数に関する対比例を記載する。コードの見た目だけで一律に最適化せず、対象負荷と計測条件を照合する。
 
 ## Shader boundary
 
