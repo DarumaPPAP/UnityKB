@@ -18,17 +18,15 @@ UnityAgentが新規Type、明示的Rename、Architecture Proposal上のPlanned T
 NamingはArchitectureの入口ではない。`ENGINEERING_DESIGN_PRINCIPLES.md`でTypeの必要性、責務、粒度、File Structureを確定した後に適用する。
 
 ```text
-Requirement
+Requirement / Existing Contracts
 ↓
-Existing Owner
+Responsibility / Ownership / Change Axis / Cohesion
 ↓
-KISS / YAGNI
-↓
-Cohesion / SRP
+Existing Owner / KISS / YAGNI
 ↓
 Proven DRY / Conditional SOLID
 ↓
-Type / File Structure
+Type / File / Folder Structure
 ↓
 Type Naming Contract
 ```
@@ -69,7 +67,7 @@ Type名は、そのNamespace、責務、利用Contextで一意に理解できる
 
 新しい名前を考える前にType自体が必要か確認する。
 
-1. Existing Ownerへ自然に含められないか。
+1. 確定した責務がExisting Ownerへ自然に属するか。独立した変更理由を無理に統合していないか。
 2. Property単位でTypeを分割していないか。
 3. 複数責務を一つの名前へ詰め込んでいないか。
 4. Speculative abstractionではないか。
@@ -226,7 +224,7 @@ AssetRegistry
 - Ownership管理
 - 複数Participant調停
 
-`Pool` / `Registry` / `Scheduler` / `Router` / `Store`等でより具体的に表現できるならそちらを優先する。
+`Pool` / `Registry` / `Scheduler` / `Router` / `Store`等は、それ自体が実際の責務をより正確に表す場合に選ぶ。管理責務に適したManagerを避けるためだけに名称を置き換えない。例: 複数の敵の生成・登録・解除を管理する `EnemyManager`。
 
 ### Controller
 
@@ -237,7 +235,7 @@ AssetRegistry
 - State transition
 - 複数Componentの命令・調整
 
-単なる監視やデータ取得へ使用しない。
+単一対象でも独立した制御責務があればControllerは適切である。例: プレイヤー操作と挙動を制御する `PlayerController`。単なる監視やデータ取得へ使用せず、必要なRole suffixを短さのために削除しない。
 
 ### Service
 

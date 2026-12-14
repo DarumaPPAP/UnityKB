@@ -18,6 +18,12 @@ sources:
 - [ ] hot-path frequency and workload
 - [ ] public API / serialization / prefab / scene / save-data contracts
 
+## Architecture
+
+- [ ] 要求上の責務・Owner・Change Axisと型の境界が対応し、過剰分割・過剰統合・重複状態がない。
+- [ ] 管理・制御等の実在する責務に適したRoleが選ばれ、不要な転送層や依存がない。
+- [ ] File / Folder構成が責務・依存方向に対応し、数や名称自体を設計目標としていない。
+
 ## C#
 
 - [ ] semantics, ownership and lifetime

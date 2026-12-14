@@ -23,40 +23,38 @@ UnityAgentが新規実装またはArchitecture判断を行う際、命名やPatt
 1. User Explicit Requirement
 2. UnityAgent User src/unityagent/policy
 3. Correctness / Compatibility
-4. KISS
-5. YAGNI
-6. Cohesion / SRP
+4. Responsibility / Cohesion / SRP / Coupling
+5. KISS
+6. YAGNI
 7. Proven DRY
 8. Conditional OCP / LSP / ISP / DIP
 9. Naming
 10. Generic Best Practice
 ```
 
-SOLIDという名称だけでKISS / YAGNIを上書きしない。
+責務の境界と凝集度は解決策を選ぶ前提である。KISS / YAGNIは、要求に必要な責務や境界を削る根拠にしない。OCP / LSP / ISP / DIPは実在する設計問題に応じて適用し、SOLIDという名称だけで構造を増やさない。
 
 ## 3. Core Decision Order
 
 ```text
-Requirement
+Requirement / Existing Contracts
 ↓
-Existing Owner / Requirement Surface
+Responsibility / Ownership / Lifetime / Change Axis
 ↓
-KISS
+Cohesion / SRP / Coupling
 ↓
-YAGNI
+Existing Owner / Unity API / KISS / YAGNI
 ↓
-Cohesion / SRP
+Proven DRY / Conditional SOLID
 ↓
-Proven Knowledge Duplication / Change Axis
-↓
-DRY / Conditional SOLID
-↓
-Type / File Structure
+Architecture / Type / File / Folder Structure
 ↓
 Type Naming Contract
 ```
 
-Goalは、現在の要求を満たす最も単純で凝集した構造を最初に選び、実在する重複・変更軸・境界が確認された場合だけ抽象化し、その設計結果に対して名前を付けることである。
+現在の要求に含まれる責務を特定し、状態の所有者、変更理由、依存方向から適切な境界を決める。既存Ownerを利用できるかは、その責務が自然に属するかで判断する。既存Typeが存在するだけでは統合の根拠にならない。
+
+その境界を満たす最も単純で凝集した構造を選択する。分割・統合、Type数、File数、Folder数は設計の結果であり、削減または増加自体を目的としない。実在する重複・変更軸・境界に対して必要な抽象化だけを選び、最後に名称を決める。Local Behaviorは局所的な責務が明らかならFast Pathで判断する。
 
 ## 4. KISS — Simplest Cohesive Solution
 
@@ -64,19 +62,18 @@ Goalは、現在の要求を満たす最も単純で凝集した構造を最初�
 
 現在確認されている要求を満たす、最も単純で明確な凝集した解決を優先する。
 
-KISSは「最小ファイル数」や「全部1Class」を意味しない。独立したOwner、Lifetime、Boundary、Execution Modelがある場合は分離を許可する。
+KISSは「最小ファイル数」や「全部1Class」を意味しない。独立した責務・Change Axis・Owner・Lifetime・Boundary・Execution Modelに応じて分離する。分離が適切なら、複数Typeの構造の方が理解・変更しやすく単純な解決となる。
 
 ### Rule
 
 巧妙さ、拡張性、Pattern適合性より、現在要求に対する理解可能性と直接性を優先する。
 
-### Before adding structure
+### Responsibility and structure
 
-1. 既存Typeの責務へ自然に含められるか。
-2. Unity Lifecycle / Callback / APIで直接解決できるか。
-3. 既存Source of Truthを利用できるか。
-4. 1 Primary Typeで凝集したまま成立するか。
-5. 新規Type / Layer / Stateが本当に必要か。
+1. 要求上の責務・変更理由・状態所有・依存方向を確認する。
+2. 責務境界を保ったまま既存Type、Unity Lifecycle / Callback / API、既存Source of Truthを利用できるか判断する。
+3. 異なる責務を集約すると変更・依存・知識が混在する場合は分離する。同じ責務を分けるだけで間接層が増える場合は統合する。
+4. 新規Type / Layer / Stateは現在の要求に必要なものを採用する。
 
 `minimum_cohesive_solution_first`とLocal Behavior Fast PathはKISSのUnity実装規則として維持する。
 
@@ -154,6 +151,8 @@ SRPを「1 Class = 1 Property / 1 Method / 1 Operation」と解釈しない。
 
 同じ責務に属するFar Clip、Near Clip、FOV、Depth、Culling Mask等をProperty単位で別Typeへ機械的に分割しない。
 
+反対に、独立したゲームルール・状態管理・進行制御・表示などの変更理由を、同じFeatureやLifetimeであることだけで一つのTypeへ集約しない。管理・制御の責務と、管理対象自身の状態・挙動は区別する。分割により循環依存・過剰な転送・状態の二重管理を生まない構造を選ぶ。
+
 ### 7.2 OCP — Confirmed Variation Only
 
 確認されたVariation Axisに対してのみExtension Boundaryを作る。
@@ -198,26 +197,16 @@ Local BehaviorへDI ContainerやInterface Layerを追加しない。
 
 ```mermaid
 flowchart TD
-    A["Requirement"] --> B{"Existing Ownerで解決可能?"}
-    B -->|Yes| C["KISS: 既存責務へ最小変更"]
-    B -->|No| D{"独立した責務 / Owner / Lifetime / Boundaryがある?"}
-    D -->|No| E["新規Typeを作らない"]
-    D -->|Yes| F["最小の凝集Typeを候補化"]
-    C --> G["YAGNI Review"]
+    A["Requirement / Existing Contracts"] --> B["Responsibility / Ownership / Change Axis"]
+    B --> C["Cohesion / Coupling"]
+    C --> D{"既存TypeまたはUnity APIで責務境界を維持できる?"}
+    D -->|Yes| E["既存責務を利用"]
+    D -->|No| F["必要な責務を独立させる"]
+    E --> G["KISS / YAGNI: 過剰分割と過剰統合を避ける"]
     F --> G
-    G --> H{"将来予測だけのStructureがある?"}
-    H -->|Yes| I["削除"]
-    H -->|No| J["Cohesion / SRP Review"]
-    I --> J
-    J --> K{"実在するKnowledge Duplication?"}
-    K -->|Yes| L["DRYを検討"]
-    K -->|No| M{"実在するVariation / Boundary?"}
-    L --> M
-    M -->|Yes| N["必要なSOLID原則だけ適用"]
-    M -->|No| O["追加抽象化しない"]
-    N --> P["Type / File Structure確定"]
-    O --> P
-    P --> Q["Type Naming Contract"]
+    G --> H["Proven DRY / Conditional SOLID"]
+    H --> I["Architecture / Type / File / Folder Structure"]
+    I --> J["Type Naming Contract"]
 ```
 
 ## 9. Abstraction Triggers
@@ -241,6 +230,7 @@ flowchart TD
 - PropertyごとのWatcher / Tracker / Controller
 - 1実装しかないInterface + Base + Default implementation
 - Thin Manager / Controller / Service forwarding layer
+- 管理・制御Typeを避けるために、異なる機能の状態や進行制御を一つのDomain Objectへ集約する
 - Generic Helper for syntax-only duplication
 - One Profile ScriptableObject with no variation
 - DI Container for Local Behavior
@@ -269,9 +259,9 @@ Naming ContractはArchitecture correctnessを代替しない。Naming Reviewで�
 
 - [ ] User Explicit RequirementとUser Policyを先に確認した。
 - [ ] Existing Owner / Requirement Surfaceを確認した。
-- [ ] Simplest Cohesive Solutionを最初に検討した。
+- [ ] 要求上の責務・変更理由・Ownership・依存方向を特定し、境界を保つSimplest Cohesive Solutionを選択した。
 - [ ] Speculative Structureを削除した。
-- [ ] SRPをProperty単位分割として扱っていない。
+- [ ] SRPをProperty単位分割として扱っていない。独立した責務を無理に統合していない。
 - [ ] DRY対象がProven Knowledge Duplicationである。
 - [ ] Interface / Base / Strategy等に実在するVariationまたはBoundaryがある。
 - [ ] SOLIDを機械的Layering Ruleとして使用していない。
@@ -281,7 +271,8 @@ Naming ContractはArchitecture correctnessを代替しない。Naming Reviewで�
 
 ## 13. Common Mistakes
 
-- KISSを「全部1Class」にする。
+- KISSを「全部1Class」や「最小File数」にする。
+- Manager / ControllerのRoleを避けるため、必要な管理・制御責務を別Typeへ押し込む。
 - YAGNIを理由に実在するBoundaryまで否定する。
 - DRYをSyntax Duplicationの排除として使う。
 - SRPでPropertyごとにClassを分ける。

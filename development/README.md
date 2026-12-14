@@ -35,13 +35,13 @@ UnityAgentの`docs/standards/`を、外部リンクだけに依存せず`develop
 
 ### 実装前の判断
 
-新規Feature/Systemや主要な技術選定では、実装を始める前に上記の関連設計資料を確認し、[Architecture判断](architecture-decision-policy.md)のScopeと出力に従って必要な深さで設計する。
+新規Feature/Systemや主要な技術選定では、構造の決定・実装より前に上記の関連設計資料を確認し、[Architecture判断](architecture-decision-policy.md)のScopeと出力に従って必要な深さで設計する。設計のみの依頼も対象とする。SessionStart等による原文供給や資料取得自体を設計規約適用の証拠とは扱わない。
 
-- 現在の要求、Projectの既存実装・Assetの機能、Unity標準Component/APIで成立する範囲を確認する。再利用候補は名前や件数だけでなく、対象機能・契約・依存関係を確認する。
+- 現在の要求と既存契約から責務・Ownership・変更軸・依存方向を決め、その境界を満たすProjectの既存実装・Asset・Unity標準Component/APIを利用する。管理・制御の責務が必要なら採用する。新規TypeやFile数を削減することを目的にしない。
 - 主要な独自実装や標準方式の置き換えは、代替候補、必要性、保守・Authoring・性能上の代償を採用前に整理する。責務、状態の所有者、Lifetime、型の意味、依存方向を明確にし、ファイル数やコード量を減らすためだけに異なる責務・データ契約を統合しない。
 - 性能を理由に方式を採用する場合は、関連Domainの計測指針に従い、比較条件と検証方法を定める。未計測の効果は仮説とし、重要な採用判断や改善効果の比較は既存のdevelopment-verification Skillを利用する。
 
-判断は既存の設計資料や作業記録に簡潔に残す。事後の説明を事前の判断証跡と扱わない。Local BehaviorはArchitecture判断のFast Pathを維持し、許可済みの実装に追加の承認待ちを設けない。
+Feature / Systemの設計では、実装前に型・責務・File / Folder配置・主要依存・重要な分割と統合の判断を確定し、既存の設計資料や作業記録に簡潔に残す。設計のみの依頼はその成果物の提出で完了し、実装へ進まない。事後の説明を事前の判断証跡と扱わない。Local BehaviorはArchitecture判断のFast Pathを維持し、許可済みの実装に追加の承認待ちを設けない。
 
 ### 提出前の確認
 
