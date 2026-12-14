@@ -34,7 +34,7 @@ Class、Struct、Interface、Enum、Unity Component、Editor拡張等の**Type�
 - Type / Responsibility / File / Folder Structureを先に確定する。既存Ownerに自然に属する責務は再利用し、独立した責務は適切に分離する。
 - Subjectと主要Roleを必要な範囲で表し、`Manager` / `Controller` / `Service` / `System`等のSuffixを積み重ねない。実際に所有する責務がなければRoleを付けない。
 - Namespace、既存のFeature名、Directory名のContextを無条件に繰り返さない。一方、Typeの利用箇所で区別が必要なSubjectは残す。
-- 新規C#ファイルには実在するSplit Reasonを要求する。UnityのPrimary Typeを持つファイルは原則そのType名と一致する`<TypeName>.cs`とし、File名に別の説明語を付加しない。複数補助Typeを含むファイルはPrimary Type / 実際の責務で命名する。
+- 新規C#ファイルには実在するSplit Reasonを要求する。ファイル名は型名のCase Conventionとは区別し、原則`PascalCase.cs`とする。独立ファイルが必要なEnum / Structも、型名の`E_` / `S_`やUPPER_SNAKE_CASEをファイル名には持ち込まない。UnityのPrimary Typeを持つファイルは原則そのType名と一致する`<TypeName>.cs`とし、File名に別の説明語を付加しない。複数補助Typeを含むファイルはPrimary Type / 実際の責務で命名する。既存Project・Unity・外部APIのファイル名契約は優先する。
 - 長さ（33文字以上等）はReview Triggerであり、短縮・Failを文字数だけで決めない。冗長な修飾語はまず削除を検討する。
 
 | 冗長な例 | 必要十分な候補 | 条件 |
@@ -43,6 +43,8 @@ Class、Struct、Interface、Enum、Unity Component、Editor拡張等の**Type�
 | `ShaderVariantCollectionAnalysisManager` | `ShaderVariantAnalyzer` | Shader Variantの分析が責務 |
 | `CameraDebuggingCameraStateTracker` | `CameraStateTracker` | `CameraDebugging` namespace内 |
 | `PlayerHealthValueManagementController.cs` | `PlayerHealth.cs` | Primary Typeを`PlayerHealth`へ新規設計する場合 |
+| `S_PLAYER_INPUT.cs` | `PlayerInput.cs` | `S_PLAYER_INPUT`型に独立ファイルが必要な場合。型名は維持する |
+| `E_STAGE_STATE.cs` | `StageState.cs` | `E_STAGE_STATE`型に独立ファイルが必要な場合。型名は維持する |
 
 Semantic Type Namingの詳細正本は`development/type-naming-standards.md`。新規Type、Architecture ProposalのPlanned Type、明示的Renameに適用する。既存Typeを触るだけのLocal Fixには無条件にNaming Reviewを発火させない。
 
