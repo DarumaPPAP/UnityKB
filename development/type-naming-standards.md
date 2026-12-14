@@ -188,7 +188,28 @@ Guard History Importer Pool Presenter Registry Renderer Resolver Router
 Scheduler Settings Snapshot State Store Tracker Validator Watcher Window
 ```
 
-Allow Listではない。Domain固有の正確な用語を優先する。
+Allow Listではない。Domain固有の正確な用語を優先する。同じ意味を表す候補があるなら、開発者がファイル一覧・宣言・利用箇所から対象と責務を把握しやすい、一般的で自然な開発用語を選ぶ。既存Projectで意味が確立しているDomain用語は尊重する。
+
+### Roleの意味と採用条件
+
+| Role | 実際の責務に一致する場合の例 |
+| --- | --- |
+| Resolver | 複数候補・識別子・規則から対象や結果を解決する。例：識別子から参照先を特定する`AssetReferenceResolver`。 |
+| Router | 宛先を選択し、入力・要求・通知を適切な受け手へ振り分ける。 |
+| Director | 複数の演出・行動等を、明確な方針に従って統括する。 |
+| Coordinator | 独立した機能間の順序・協調・整合性を担う。 |
+| Provider | 利用側に必要な情報・Resource・Capabilityを供給する独立した契約を担う。 |
+
+Roleを付ける前に実際の責務との一致と型の必要性を確認する。曖昧なRoleの言い換えで責務の混在を隠さない。Manager / Controllerを避けることも、それらへ一律置換することも目的にしない。
+
+| Bad（記載した責務の場合） | Good候補 | 判断理由 |
+| --- | --- | --- |
+| `RunController` | `StageController` | 1プレイが1ステージに一致し、その進行を制御する場合。Runが確立したDomain用語なら維持できる。 |
+| `Loadout` | `WeaponInventory` | 武器の所持・装備枠を管理する場合。攻撃使用まで制御するなら責務を再確認し`WeaponController`等を検討する。 |
+| `BattleResolver` | `BattleController` | 戦闘の進行制御が主責務の場合。独立した結果解決責務ならResolverも成立する。 |
+| `StatBonus` | `StatModifier` | 正負の能力補正を扱う場合。 |
+
+同一FeatureにResolver等の抽象的なRole名が多数ある場合や、名前から区別できない型が並ぶ場合は[Architecture判断 §10](architecture-decision-policy.md#10-structure-review)へ戻る。個数・単語自体は不合格条件ではない。
 
 ## 10. Role Suffix Stacking
 
@@ -350,7 +371,7 @@ Warning単独ではGoldenをFailさせない。
 - [ ] Type / Responsibility / File Structureが先に確定している。
 - [ ] Existing Ownerで解決できない理由がある。
 - [ ] Property-level Type proliferationではない。
-- [ ] 名前が責務を説明している。
+- [ ] 名前が責務を説明し、ファイル一覧・宣言・利用箇所から対象を特定しやすい。C#ファイル名は[Coding Standards](coding-standards.md#class)に従い、型名のEnum / Struct形式と区別した。
 - [ ] Namespace / Type / FileのContextを踏まえ、必要十分な名前を選択した。
 - [ ] 短縮後も宣言・利用箇所で対象を誤解せず、意味を壊していない。
 - [ ] Context / Namespace重複を除去した。
