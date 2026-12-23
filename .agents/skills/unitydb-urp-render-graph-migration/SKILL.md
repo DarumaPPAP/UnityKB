@@ -1,5 +1,5 @@
 ---
-name: unity-urp-render-graph-migration
+name: unitydb-urp-render-graph-migration
 description: Unity URPの既存RenderFeature（ScriptableRendererFeature）とScriptableRenderPassをUnity 6以降のRenderGraph（Render Graph）に移行するときに使う。Execute、OnCameraSetup、CommandBuffer、Blit、DrawRenderers等の旧実装を残し、UNITY_6000_0_OR_NEWERでRecordRenderGraphと旧版処理を切り替える。移行済みコードの互換性レビューにも使う。
 ---
 

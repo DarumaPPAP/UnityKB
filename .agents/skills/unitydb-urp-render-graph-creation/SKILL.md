@@ -1,6 +1,6 @@
 ---
-name: unity-urp-render-graph-creation
-description: Unity 6以降のURPで、Render Graph（RenderGraph）対応のRenderFeature（ScriptableRendererFeature）やScriptableRenderPassを新規設計・実装するときに使う。新しいポストエフェクト、画面合成、特定Layerの描画、マスク生成、独自のRaster・Compute処理、既存Featureへの新規Pass追加が対象。旧Execute等の移行はunity-urp-render-graph-migrationを使う。
+name: unitydb-urp-render-graph-creation
+description: Unity 6以降のURPで、Render Graph（RenderGraph）対応のRenderFeature（ScriptableRendererFeature）やScriptableRenderPassを新規設計・実装するときに使う。新しいポストエフェクト、画面合成、特定Layerの描画、マスク生成、独自のRaster・Compute処理、既存Featureへの新規Pass追加が対象。旧Execute等の移行はunitydb-urp-render-graph-migrationを使う。
 ---
 
 # URPのRender Graph対応機能を新規作成する
@@ -12,7 +12,7 @@ description: Unity 6以降のURPで、Render Graph（RenderGraph）対応のRend
 ## 1. 作成範囲と描画結果を決める
 
 - ProjectVersion.txt、Packagesのmanifest・lockと実PackageからUnity、URP、Core RPの版と利用可能なAPIを確認。対象のGraphics API・端末、Quality、RP Asset、Renderer Data、描画方式、Render Graphの有効状態を確認する。設定を無断で変更しない。
-- Unity 6以降の新規実装ではRecordRenderGraphを使う。旧版対応の要求がなければ旧Execute、Compatibility Mode用の処理、空のバージョン分岐を生成しない。既存処理を移植する部分だけは[移行手順](../unity-urp-render-graph-migration/SKILL.md)に従う。既存FeatureにPassを足すだけなら所有者を増やさない。
+- Unity 6以降の新規実装ではRecordRenderGraphを使う。旧版対応の要求がなければ旧Execute、Compatibility Mode用の処理、空のバージョン分岐を生成しない。既存処理を移植する部分だけは[移行手順](../unitydb-urp-render-graph-migration/SKILL.md)に従う。既存FeatureにPassを足すだけなら所有者を増やさない。
 - 何を、どのCameraで、どの段階の画像に、どの順で反映するかを決める。Base / Overlay別かStack全体で一度か、Scene ViewやPreviewも対象かを要求から判断する。無効時の出力と、正しく描画されたと判断できる比較条件を決める。
 - 実装前に、必要な型、責務、配置、依存と所有者を簡潔に整理する。各Passの注入位置、入力元、書込先、次の読取先を追う。既存のDepth・Normals等を再利用できるか確認する。
 
