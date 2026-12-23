@@ -65,7 +65,7 @@ GitHubのActionsタブで`UnityKB Validation`が成功していることを確�
 | [unitydb-release-diff](.agents/skills/unitydb-release-diff/SKILL.md) | Editor/PackageのVersion差分と移行影響を調査 |
 | [unitydb-result-record](.agents/skills/unitydb-result-record/SKILL.md) | 実験・Profiler・Benchmarkの条件と結果を記録 |
 | [unitydb-tech-source](.agents/skills/unitydb-tech-source/SKILL.md) | `domain/**/tech/<技術名>/source/` の外部Reference Source取込 |
-| [unity-srp-batcher-refactor](.agents/skills/unity-srp-batcher-refactor/SKILL.md) | Unity 6以降のSRP Batcher互換性を診断し、既存のRenderer・Material更新処理を改修 |
+| [unitydb-srp-batcher-refactor](.agents/skills/unitydb-srp-batcher-refactor/SKILL.md) | Unity 6以降のSRP Batcher互換性を診断し、既存のRenderer・Material更新処理を改修 |
 | [unitydb-urp-render-graph-creation](.agents/skills/unitydb-urp-render-graph-creation/SKILL.md) | Unity 6以降のURPでRender Graph対応のRenderer Feature・Passを新規設計・実装 |
 | [unitydb-urp-render-graph-migration](.agents/skills/unitydb-urp-render-graph-migration/SKILL.md) | URPのRenderer FeatureとPassをUnity 6以降のRender Graphへ移行し、旧版の関数を条件コンパイルで保持 |
 

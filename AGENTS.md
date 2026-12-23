@@ -33,7 +33,7 @@
 - **資料を技術ノートへ登録・更新する場合**は[unitydb-entry](.agents/skills/unitydb-entry/SKILL.md)。第三者の実ファイルを`tech/<技術名>/source/`へ保存する場合だけ[unitydb-tech-source](.agents/skills/unitydb-tech-source/SKILL.md)を使う。
 - **技術的主張の根拠を監査する場合**は[unitydb-evidence-review](.agents/skills/unitydb-evidence-review/SKILL.md)。**既存ノート間の重複・矛盾・陳腐化を調べる場合**は[unitydb-overlapping-check](.agents/skills/unitydb-overlapping-check/SKILL.md)。
 - **Unity/PackageのVersion差分を調べる場合**は[unitydb-release-diff](.agents/skills/unitydb-release-diff/SKILL.md)。**実測・Benchmarkの再現条件と結果を記録する場合**は[unitydb-result-record](.agents/skills/unitydb-result-record/SKILL.md)。
-- **Unity 6以降でSRP Batcherの経路外描画・分断を診断し、既存のRenderer・Material更新処理を改修する場合**は[unity-srp-batcher-refactor](.agents/skills/unity-srp-batcher-refactor/SKILL.md)。調査のみの依頼では実装しない。
+- **Unity 6以降でSRP Batcherの経路外描画・分断を診断し、既存のRenderer・Material更新処理を改修する場合**は[unitydb-srp-batcher-refactor](.agents/skills/unitydb-srp-batcher-refactor/SKILL.md)。調査のみの依頼では実装しない。
 - **Unity 6以降のURPでRender Graph対応のScriptableRendererFeature・ScriptableRenderPassを新規作成する場合**は[unitydb-urp-render-graph-creation](.agents/skills/unitydb-urp-render-graph-creation/SKILL.md)。既存Featureへの新規Pass追加も含む。
 - **URPの既存ScriptableRendererFeature・ScriptableRenderPassをRender Graph対応へ移行する場合**は[unitydb-urp-render-graph-migration](.agents/skills/unitydb-urp-render-graph-migration/SKILL.md)。旧版の関数を残し、`UNITY_6000_0_OR_NEWER` で分岐する。
 - すべてのSkillは作業手順であり、リポジトリへの書込・Unity実行・Merge権限を付与しない。1件の依頼でも主担当のSkillを優先し、必要時だけ別Skillへ引き継ぐ。
