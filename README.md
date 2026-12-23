@@ -65,6 +65,7 @@ GitHubのActionsタブで`UnityKB Validation`が成功していることを確�
 | [unitydb-release-diff](.agents/skills/unitydb-release-diff/SKILL.md) | Editor/PackageのVersion差分と移行影響を調査 |
 | [unitydb-result-record](.agents/skills/unitydb-result-record/SKILL.md) | 実験・Profiler・Benchmarkの条件と結果を記録 |
 | [unitydb-tech-source](.agents/skills/unitydb-tech-source/SKILL.md) | `domain/**/tech/<技術名>/source/` の外部Reference Source取込 |
+| [unity-srp-batcher-refactor](.agents/skills/unity-srp-batcher-refactor/SKILL.md) | Unity 6以降のSRP Batcher互換性を診断し、既存のRenderer・Material更新処理を改修 |
 
 資料の解説は`entry`、元コードの複製は`tech-source`で分離し、測定されていない性能値は`result-record`で作成しません。レビューSkillの結果を自動的に`status: reviewed`や実機検証済みへ昇格させません。変更時は対象ファイルの差分とValidator/CIを確認し、**明示された承認なくMergeしません**。
 
