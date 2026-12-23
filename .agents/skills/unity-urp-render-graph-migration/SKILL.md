@@ -49,15 +49,31 @@ Passで `RecordRenderGraph(RenderGraph renderGraph, ContextContainer frameData)`
 - **入力の意味**　現在のColorとOpaque Texture、深度Attachmentとサンプル用Depthを区別する。必要なDepth・Normals等はURPへの入力要求とGraph内の読み取り宣言を両方確認する。注入時点で取得できるか確かめる。
 - **画面の読み書き**　同じテクスチャを通常のサンプル入力と描画出力に同時指定しない。Back Bufferをサンプルする構成なら、対象版で読める中間Colorを用意する。単純な早期returnで効果を欠落させない。読み取り不要の上描きには余計なコピーを加えない。
 - **遅延実行**　Camera・Passごとの値をPassData等に渡す。記録後の共有Materialやフィールドの変更で先に登録した描画の値が上書きされないようにする。TextureHandleを次フレームへ持ち越さない。
-- **外部への出力**　Global Textureを公開する場合は、対象版で利用できる公開APIと後続の読取宣言を確認する。未接続の出力を一律の `AllowPassCulling(false)` で隠さない。Unsafe Passやグローバル状態変更は通常の宣言で再現できない理由と影響を示す。
+- **外部への出力**　Global Textureを公開する場合は、対象版で利用できる公開APIと後続の読取宣言を確認する。未接続の出力を一律の `AllowPassCulling(false)` で隠さない。Unsafe Passやグローバル状態変更は採用理由と影響を示す。
 - **互換性**　Shaderの入力名、Keyword、LightMode、Blend、Depth / Stencilの契約を維持する。旧Blitの入力と新APIが一致しない場合は既存Shaderへの受け渡しを確認し、移行だけを理由に公開契約を変えない。
+
+### 変換結果を旧処理と照合する
+
+下表は該当する処理にだけ適用する。まず等価な経路を成立させる。移行依頼だけで最終出力の置換やShader変更を追加しない。
+
+| 旧処理の特徴 | 新経路で確認すること |
+| --- | --- |
+| マスク生成と合成など複数Pass | 同じ記録内ならローカルのハンドル、独立したPass間なら必要に応じFrame DataのContextItemを使う。Resetと生成側が実行されない場合を確認。コンテナに渡しただけで済ませず消費側のReadも宣言する。Global名の契約がある場合は公開と使用を両方追う。 |
+| 部分描画・Blend・深度判定 | 未描画領域と既存値への依存を調べる。全画面描画でもclip、Viewport、ColorMask等で旧内容が必要ならWriteAllを使わない。Clearと保持の違いを維持する。 |
+| 直前の色を読む | 現在画素だけで入力番号・解像度・MSAAとShader契約が合う場合に限りInput Attachmentを検討。近傍参照、Blur、拡縮では通常のサンプル入力を維持する。 |
+| 戻しBlitを省く | cameraColor差替え後の読み手を追う。Stack途中でPost-processingなし、またはその後に注入する場合は特に次Cameraへの引継ぎを確認。元のRTが必要なら書戻しを残す。 |
+| 最終画面出力 | 戻しBlitとFinalBlitを別々に扱う。最終Camera、後続のColor・Depth利用、Y反転、sRGB、Viewport、HDR・UIを確認。直接出力する場合のみ、描画を記録してから対応版のSwitchActiveTexturesToBackbufferを使う。 |
+| Unsafeが必要な区間 | SetRenderTargetだけでは依存が伝わらない。出力を含むTexture・Bufferのアクセスと切替ごとのLoad / Store・Resolveを確認。反復処理の一括化はCPU測定を根拠とし、GPU側の退行も調べる。 |
+
+対象版のAPIは[出力先の判断](../../../domain/rendering/urp/pipeline/renderer-features.md)とPackage実体で確認する。URP / Core RP 17.3で利用できるBack Buffer切替やreturnBuilderを、Unity 6全体の分岐内で無条件に呼ばない。6.0も対象なら両方で成立する実装を選ぶ。旧版用の `#else` をUnity 6内のAPI差の吸収に流用しない。
 
 ## 4. 両経路を検証する
 
 1. 変更前と旧版側の関数を対比し、欠落・挙動差を確認する。各分岐を展開し、専用名前空間や型の漏れ、未定義参照、二重登録、確保と解放の不一致を調べる。
 2. 利用できる旧版とUnity 6以降の各Editor・対応PackageでCompileと既存Testを行う。新側はRender Graph有効で実行する。手動でシンボルを切り替えた静的確認と実際の各版でのCompileを区別する。
 3. 同じScene、Camera、解像度、Qualityで移行前後の見た目とFeature無効時を比較する。Frame Debuggerで対象・順序・回数、Render Graph Viewerで依存、出力、カリング、余分なCopy・Resolveを確認する。該当する場合はCamera Stack、XR、MSAA、動的解像度、Playerも確認する。
-4. 変更箇所、残した旧関数、旧処理と新Passの対応、版別の検証結果と未検証事項を報告する。実測なしに性能改善を断定しない。
+4. 複数Passなら生成側の有効・無効、StackならBaseとOverlayの境界、部分描画なら未描画領域を比較する。マージが切れたらViewerのPass Break ReasoningとLoad / Storeを確認。最適化の評価は[帯域とGPU時間の切り分け](../../../domain/rendering/urp/performance/urp-performance-profiling.md)に従う。
+5. 変更箇所、残した旧関数、旧処理と新Passの対応、版別の検証結果と未検証事項を報告する。実測なしに性能改善を断定しない。
 
 ## Unity公式資料（2026-12-23確認）
 
