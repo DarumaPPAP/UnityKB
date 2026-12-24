@@ -1,5 +1,5 @@
 ---
-name: unity-srp-batcher-refactor
+name: unitydb-srp-batcher-refactor
 description: Unity 6以降のURPなどで、既存のRenderer・Material更新処理をSRP Batcher対応に改修する、または互換性を診断するときに使う。Frame DebuggerでSRP Batchから外れる、Objects have different materials、MaterialPropertyBlock（MPB）での個別色・発光・数値の変更、Shader Variantによる分断が対象。一般的なパイプライン移行やDraw数削減だけの依頼には使わない。
 ---
 
