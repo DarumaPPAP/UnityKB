@@ -4,6 +4,7 @@ import base64
 import hashlib
 import io
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -181,6 +182,7 @@ def test_muse_session_start(project, api, monkeypatch, capsysbinary, tmp_path):
     manifest = json.loads((package / '.muse-plugin/plugin.json').read_bytes())
     hook, = manifest['capabilities']['hooks']
     assert hook['event'] == 'SessionStart'
+    assert hook['statusMessage'] == 'Loading UnityKB rules'
     assert (package / hook['command'][1]).resolve() == Path(loader.__file__).resolve()
     monkeypatch.setattr(sys, 'argv', hook['command'][1:])
     data = tmp_path / 'Muse Data'
@@ -203,6 +205,55 @@ def test_muse_session_start(project, api, monkeypatch, capsysbinary, tmp_path):
     assert str(saved) in result['additionalContext']
     assert hashlib.sha256(raw).hexdigest() in result['additionalContext']
     assert_payload(raw.decode(), LATEST, api[0][LATEST], ['AGENTS.md', INDEX, *DOCS])
+    # 同一内容の再実行では書き直さず、clear/compact/forkでもポインタを再提示する。
+    os.utime(saved, (0, 0))
+    for source in ['startup', 'clear', 'compact', 'fork']:
+        assert invoke(source) == 0
+        repeated = json.loads(capsysbinary.readouterr().out)['hookSpecificOutput']
+        assert str(saved) in repeated['additionalContext']
+        assert saved.stat().st_mtime == 0
     del api[0][LATEST][DOCS[-1]]
-    assert invoke('startup') == 1
-    assert not capsysbinary.readouterr().out
+    # 取得失敗はモデルへ未確認として伝え、部分的なポインタは返さない。
+    assert invoke('startup') == 0
+    failed = json.loads(capsysbinary.readouterr().out)['hookSpecificOutput']
+    assert '未確認' in failed['additionalContext']
+    assert str(saved) not in failed['additionalContext']
+
+
+def test_muse_non_unity_does_not_access_api(tmp_path, api, monkeypatch, capsysbinary):
+    monkeypatch.setattr(sys, 'argv', ['session_start.py', '--muse'])
+    monkeypatch.setenv('MUSE_PLUGIN_DATA_DIR', str(tmp_path / 'data'))
+    payload = json.dumps({'source': 'startup', 'cwd': str(tmp_path)}).encode()
+    monkeypatch.setattr(sys, 'stdin', SimpleNamespace(buffer=io.BytesIO(payload)))
+    assert loader.main() == 0
+    result = json.loads(capsysbinary.readouterr().out)['hookSpecificOutput']
+    assert 'additionalContext' not in result
+    assert api[1] == [] and not (tmp_path / 'data').exists()
+
+
+def test_muse_plain_shows_pointer(project, api, monkeypatch, capsysbinary, tmp_path):
+    monkeypatch.chdir(project)
+    monkeypatch.setattr(sys, 'argv', ['session_start.py', '--plain', '--muse'])
+    monkeypatch.setenv('MUSE_PLUGIN_DATA_DIR', str(tmp_path / 'data'))
+    assert loader.main() == 0
+    output = capsysbinary.readouterr().out.decode()
+    assert output.startswith('作業前にUnityKB規約全文を読み')
+    assert 'Path: ' in output and 'SHA-256: ' in output
+
+
+def test_muse_rejects_experiment_revision(monkeypatch):
+    monkeypatch.setattr(sys, 'argv', ['session_start.py', '--muse', '--experiment-revision', REVISION])
+    with pytest.raises(SystemExit):
+        loader.main()
+
+
+def test_github_env_reconstructs_windows_config_dir(monkeypatch):
+    monkeypatch.setattr(sys, 'platform', 'win32')
+    for name in ['GH_CONFIG_DIR', 'AppData', 'APPDATA']:
+        monkeypatch.delenv(name, raising=False)
+    app_data = 'C:\\Users\\test\\AppData\\Roaming'
+    monkeypatch.setattr(loader, 'roaming_app_data', lambda: app_data)
+    env = loader.github_env()
+    assert env['GH_CONFIG_DIR'] == str(Path(app_data) / 'GitHub CLI')
+    monkeypatch.setenv('GH_CONFIG_DIR', 'custom')
+    assert loader.github_env()['GH_CONFIG_DIR'] == 'custom'

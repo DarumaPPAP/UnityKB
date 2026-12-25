@@ -20,7 +20,8 @@
           "./session_start.py",
           "--muse"
         ],
-        "timeoutMs": 120000
+        "timeoutMs": 120000,
+        "statusMessage": "Loading UnityKB rules"
       }
     ],
     "mcpServers": [],

@@ -25,10 +25,44 @@ def unity_workspace(cwd):
                for p in (cwd, *cwd.parents))
 
 
+def roaming_app_data():
+    """WindowsのRoaming AppDataを既知フォルダから取得する。"""
+    import ctypes
+
+    class Guid(ctypes.Structure):
+        _fields_ = [('data1', ctypes.c_ulong), ('data2', ctypes.c_ushort),
+                    ('data3', ctypes.c_ushort), ('data4', ctypes.c_ubyte * 8)]
+
+    # FOLDERID_RoamingAppData
+    folder = Guid(0x3EB685DB, 0x65F9, 0x4CF6,
+                  (ctypes.c_ubyte * 8)(0xA0, 0x3A, 0xE3, 0xEF, 0x65, 0x72, 0x9F, 0x3D))
+    pointer = ctypes.c_wchar_p()
+    shell32 = ctypes.windll.shell32
+    if shell32.SHGetKnownFolderPath(ctypes.byref(folder), 0, None, ctypes.byref(pointer)) != 0:
+        return None
+    try:
+        return pointer.value
+    finally:
+        ctypes.windll.ole32.CoTaskMemFree(pointer)
+
+
+def github_env():
+    env = {**os.environ, 'GH_PROMPT_DISABLED': '1'}
+    # Museのhook環境ではAPPDATA等が渡らないため、ghの既定設定先を再構成する。
+    if (sys.platform == 'win32'
+            and not any(name in env for name in ('GH_CONFIG_DIR', 'AppData', 'APPDATA'))):
+        try:
+            app_data = roaming_app_data()
+        except (AttributeError, OSError):
+            app_data = None
+        if app_data:
+            env['GH_CONFIG_DIR'] = str(Path(app_data) / 'GitHub CLI')
+    return env
+
+
 def github(*args):
     result = subprocess.run(['gh', 'api', '--hostname', 'github.com', '--method', 'GET', *args],
-                            capture_output=True, check=True,
-                            env={**os.environ, 'GH_PROMPT_DISABLED': '1'})
+                            capture_output=True, check=True, env=github_env())
     return json.loads(result.stdout)
 
 
@@ -110,13 +144,19 @@ def muse_context(context, data_dir):
     digest = hashlib.sha256(raw).hexdigest()
     data_dir.mkdir(parents=True, exist_ok=True)
     path = data_dir / f'unitykb-{digest}.md'
-    with tempfile.NamedTemporaryFile(dir=data_dir, delete=False) as output:
-        temporary = Path(output.name)
-    try:
-        temporary.write_bytes(raw)
-        temporary.replace(path)
-    finally:
-        temporary.unlink(missing_ok=True)
+    if path.is_file() and hashlib.sha256(path.read_bytes()).hexdigest() == digest:
+        pass  # 同一内容の再実行では書き直さない。
+    else:
+        temporary = None
+        try:
+            with tempfile.NamedTemporaryFile(dir=data_dir, delete=False,
+                                             prefix='unitykb-', suffix='.tmp') as output:
+                temporary = Path(output.name)
+                output.write(raw)
+            temporary.replace(path)
+        finally:
+            if temporary is not None:
+                temporary.unlink(missing_ok=True)
     return (f'作業前にUnityKB規約全文を読み、読めない場合は未確認と報告してください。\n'
             f'Path: {path}\nSHA-256: {digest}')
 
@@ -127,14 +167,20 @@ def main():
     parser.add_argument('--experiment-revision', help='fixed SHA for local verification')
     parser.add_argument('--muse', action='store_true', help='use the Muse Code plugin data directory')
     args = parser.parse_args()
+    if args.muse and args.experiment_revision:
+        parser.error('--muse and --experiment-revision cannot be combined')
+    cwd = None
     try:
         payload = {} if args.plain else json.loads(sys.stdin.buffer.read().decode('utf-8'))
-        if args.muse and payload['source'] != 'startup':
+        # resumeは既存文脈が残るため取得しない。clear/compact/forkでは再提示する。
+        if args.muse and payload.get('source') == 'resume':
             return 0
         cwd = Path.cwd() if args.plain else Path(payload['cwd']).resolve()
         data_dir = Path(os.environ['PLUGIN_DATA']) if 'PLUGIN_DATA' in os.environ else None
         context = load_session(cwd, None if args.muse else data_dir, args.experiment_revision)
         if args.muse and context:
+            if 'MUSE_PLUGIN_DATA_DIR' not in os.environ:
+                raise ValueError('MUSE_PLUGIN_DATA_DIR is not set')
             context = muse_context(context, Path(os.environ['MUSE_PLUGIN_DATA_DIR']))
         if not args.plain:
             context = json.dumps({'hookSpecificOutput': {'hookEventName': 'SessionStart',
@@ -144,6 +190,13 @@ def main():
         return 0
     except (KeyError, TypeError, ValueError, OSError, subprocess.CalledProcessError) as error:
         print(f'UnityKB: {error}', file=sys.stderr)
+        if args.muse and not args.plain and cwd is not None and unity_workspace(cwd):
+            # 失敗をモデルへ伝え、規約適用を未確認として扱わせる。
+            warning = 'UnityKB規約の取得に失敗したため、規約適用は未確認です。作業前にユーザーへ報告してください。'
+            output = json.dumps({'hookSpecificOutput': {'hookEventName': 'SessionStart',
+                                                        'additionalContext': warning}}, ensure_ascii=False)
+            sys.stdout.buffer.write(output.encode('utf-8'))
+            return 0
         return 1
 
 

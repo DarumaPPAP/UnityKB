@@ -144,9 +144,11 @@ muse plugins install ./plugins/unitykb/hooks --scope user
 muse plugins inspect unitykb
 ```
 
-[共通Python](plugins/unitykb/hooks/session_start.py) と [設定](plugins/unitykb/hooks/.muse-plugin/plugin.json) を確認し、非公開規約を扱える環境でのみ `muse plugins approve unitykb:hook:session-start` を実行する。PATH上のPython 3と認証済みghを使用する。
+[共通Python](plugins/unitykb/hooks/session_start.py) と [設定](plugins/unitykb/hooks/.muse-plugin/plugin.json) を確認し、非公開規約を扱える環境でのみ `muse plugins approve unitykb:hook:session-start` を実行する。PATH上のPython 3と認証済みghを使用する。Pluginを更新した場合は承認が無効になるため、内容を再確認してapproveを再実行する。
 
-Unity Projectで新規セッションを開始すると、mainの同一SHAから取得・検証した5文書を `MUSE_PLUGIN_DATA_DIR` 内に全文のSHA-256別に保存する。再開時には取得しない。標準出力の16 KiB制限に合わせて読取指示・パス・ハッシュを返す。初回は規約のRevisionと文書数を回答させ、ファイルの先頭と照合する。読取不可・取得失敗時は規約適用を未確認とする。過去のファイルは自動削除しない。使用中のセッション終了後に不要な `unitykb-*.md` を削除できる。
+Museのhook環境には `APPDATA` 等が渡らないため、通常シェルでの `gh auth status` 成功だけではhook内の認証を保証しない。hookはWindowsのRoaming AppDataからghの既定設定先（`GitHub CLI`）を再構成する。カスタムの `GH_CONFIG_DIR` はhookへ引き継がれない。実機確認は `muse plugins hook test` か実セッションで行う。
+
+Unity Projectで新規セッションを開始すると、mainの同一SHAから取得・検証した5文書を `MUSE_PLUGIN_DATA_DIR` 内に全文のSHA-256別に保存する。`resume` では取得せず、`clear` / `compact` / `fork` ではポインタを再提示する。標準出力の16 KiB制限に合わせて読取指示・パス・ハッシュを返す。初回は規約のRevisionと文書数を回答させ、ファイルの先頭と照合する。読取不可・取得失敗時は、モデルへ規約適用が未確認であることを伝える。Muse側は常にmain最新を取得し、Codex用のexperiment pinは適用しない。過去のファイルは自動削除しない。使用中のセッション終了後に不要な `unitykb-*` を削除できる。
 
 参照（2026-12-25） [Muse Plugin Hooks](https://meta-models.github.io/muse-code-sdk/1.4/guides/plugins/concepts/hooks/)
 
