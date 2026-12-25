@@ -4,6 +4,8 @@ import base64
 import hashlib
 import io
 import json
+import os
+import shutil
 from pathlib import Path
 import subprocess
 import sys
@@ -132,7 +134,7 @@ def test_incomplete_or_wrong_blob_rejected(monkeypatch, field, value):
              'content': base64.b64encode(raw).decode(),
              'sha': hashlib.sha1(b'blob 4\0' + raw).hexdigest()}
     entry[field] = value
-    monkeypatch.setattr(loader, 'github', lambda *args: entry)
+    monkeypatch.setattr(loader, 'github', lambda *args, **kwargs: entry)
     with pytest.raises(ValueError):
         loader.read_file(REVISION, INDEX)
 
@@ -174,3 +176,161 @@ def test_package_wiring():
     entry = marketplace['plugins'][0]
     assert entry['name'] == manifest['name']
     assert (PLUGIN.parents[1] / entry['source']['path']).resolve() == PLUGIN
+
+
+def test_muse_session_start(project, api, monkeypatch, capsysbinary, tmp_path):
+    package = PLUGIN / 'hooks'
+    manifest = json.loads((package / '.muse-plugin/plugin.json').read_bytes())
+    hook, = manifest['capabilities']['hooks']
+    assert hook['event'] == 'SessionStart'
+    assert hook['statusMessage'] == 'Loading UnityKB rules'
+    assert (package / hook['command'][1]).resolve() == Path(loader.__file__).resolve()
+    monkeypatch.setattr(sys, 'argv', hook['command'][1:])
+    data = tmp_path / 'Muse Data'
+    monkeypatch.setenv('MUSE_PLUGIN_DATA_DIR', str(data))
+
+    def invoke(source):
+        payload = json.dumps({'source': source, 'cwd': str(project)}).encode()
+        monkeypatch.setattr(sys, 'stdin', SimpleNamespace(buffer=io.BytesIO(payload)))
+        return loader.main()
+
+    assert invoke('resume') == 0
+    assert api[1] == [] and not data.exists()
+    assert invoke('startup') == 0
+    output = capsysbinary.readouterr().out
+    assert len(output) <= 16384
+    result = json.loads(output)['hookSpecificOutput']
+    assert result['hookEventName'] == 'SessionStart'
+    saved, = data.iterdir()
+    raw = saved.read_bytes()
+    assert str(saved) in result['additionalContext']
+    assert hashlib.sha256(raw).hexdigest() in result['additionalContext']
+    assert_payload(raw.decode(), LATEST, api[0][LATEST], ['AGENTS.md', INDEX, *DOCS])
+    # 同一内容の再実行では書き直さず、clear/compact/forkでもポインタを再提示する。
+    os.utime(saved, (1000000000, 1000000000))
+    for source in ['startup', 'clear', 'compact', 'fork']:
+        assert invoke(source) == 0
+        repeated = json.loads(capsysbinary.readouterr().out)['hookSpecificOutput']
+        assert str(saved) in repeated['additionalContext']
+        assert saved.stat().st_mtime == 1000000000
+    del api[0][LATEST][DOCS[-1]]
+    # 取得失敗はモデルへ未確認として伝え、部分的なポインタは返さない。
+    assert invoke('startup') == 0
+    failed = json.loads(capsysbinary.readouterr().out)['hookSpecificOutput']
+    assert '未確認' in failed['additionalContext']
+    assert str(saved) not in failed['additionalContext']
+
+
+def test_muse_non_unity_does_not_access_api(tmp_path, api, monkeypatch, capsysbinary):
+    monkeypatch.setattr(sys, 'argv', ['session_start.py', '--muse'])
+    monkeypatch.setenv('MUSE_PLUGIN_DATA_DIR', str(tmp_path / 'data'))
+    payload = json.dumps({'source': 'startup', 'cwd': str(tmp_path)}).encode()
+    monkeypatch.setattr(sys, 'stdin', SimpleNamespace(buffer=io.BytesIO(payload)))
+    assert loader.main() == 0
+    result = json.loads(capsysbinary.readouterr().out)['hookSpecificOutput']
+    assert 'additionalContext' not in result
+    assert api[1] == [] and not (tmp_path / 'data').exists()
+
+
+def test_muse_plain_shows_pointer(project, api, monkeypatch, capsysbinary, tmp_path):
+    monkeypatch.chdir(project)
+    monkeypatch.setattr(sys, 'argv', ['session_start.py', '--plain', '--muse'])
+    monkeypatch.setenv('MUSE_PLUGIN_DATA_DIR', str(tmp_path / 'data'))
+    assert loader.main() == 0
+    output = capsysbinary.readouterr().out.decode()
+    assert output.startswith('作業前にUnityKB規約全文を読み')
+    assert 'Path: ' in output and 'SHA-256: ' in output
+
+
+def test_muse_rejects_experiment_revision(monkeypatch):
+    monkeypatch.setattr(sys, 'argv', ['session_start.py', '--muse', '--experiment-revision', REVISION])
+    with pytest.raises(SystemExit):
+        loader.main()
+
+
+def test_github_env_reconstructs_windows_config_dir(monkeypatch):
+    monkeypatch.setattr(sys, 'platform', 'win32')
+    for name in ['GH_CONFIG_DIR', 'AppData', 'APPDATA']:
+        monkeypatch.delenv(name, raising=False)
+    app_data = 'C:\\Users\\test\\AppData\\Roaming'
+    monkeypatch.setattr(loader, 'roaming_app_data', lambda: app_data)
+    env = loader.github_env()
+    assert env['GH_CONFIG_DIR'] == str(Path(app_data) / 'GitHub CLI')
+    monkeypatch.setenv('GH_CONFIG_DIR', 'custom')
+    assert loader.github_env()['GH_CONFIG_DIR'] == 'custom'
+
+
+def test_muse_timeout_reports_failure(project, api, monkeypatch, capsysbinary):
+    monkeypatch.setattr(sys, 'argv', ['session_start.py', '--muse'])
+    payload = json.dumps({'source': 'startup', 'cwd': str(project)}).encode()
+    monkeypatch.setattr(sys, 'stdin', SimpleNamespace(buffer=io.BytesIO(payload)))
+    clock = iter([0, 0, 100])
+    monkeypatch.setattr(loader, 'monotonic', lambda: next(clock))
+    run = subprocess.run
+    timeouts = []
+
+    def stall(args, **kwargs):
+        timeouts.append(kwargs['timeout'])
+        if len(timeouts) == 1:
+            return run(args, **kwargs)
+        raise subprocess.TimeoutExpired(args, kwargs['timeout'])
+
+    monkeypatch.setattr(subprocess, 'run', stall)
+    assert loader.main() == 0
+    assert timeouts == [110, 10]
+    result = json.loads(capsysbinary.readouterr().out)['hookSpecificOutput']
+    assert '未確認' in result['additionalContext']
+    assert 'Path:' not in result['additionalContext']
+
+
+@pytest.mark.skipif(sys.platform != 'win32', reason='Windows only')
+def test_roaming_app_data_on_windows(monkeypatch):
+    app_data = loader.roaming_app_data()
+    assert app_data and Path(app_data).is_dir()
+    for name in ['GH_CONFIG_DIR', 'AppData', 'APPDATA']:
+        monkeypatch.delenv(name, raising=False)
+    env = loader.github_env()
+    assert env['GH_CONFIG_DIR'] == str(Path(app_data) / 'GitHub CLI')
+
+
+@pytest.mark.skipif(not (os.environ.get('GH_TOKEN') or os.environ.get('GITHUB_TOKEN')),
+                    reason='GH_TOKEN is required for the real GitHub API')
+def test_muse_subprocess_real_api(project, tmp_path):
+    """hookと同じargv・stdin・制限環境で起動し、実APIから保存まで確認する。
+
+    GH_TOKENはCI専用の注入であり、実hookへtokenが渡ることの確認ではない。
+    認証情報の発見はWindows実機確認の対象として残る。
+    """
+    package = PLUGIN / 'hooks'
+    manifest = json.loads((package / '.muse-plugin/plugin.json').read_bytes())
+    hook, = manifest['capabilities']['hooks']
+    python = shutil.which(hook['command'][0])
+    assert python, hook['command'][0]
+    data = tmp_path / 'Muse Data'
+    env = {name: os.environ[name] for name in
+           ['PATH', 'HOME', 'USER', 'LOGNAME', 'TMPDIR', 'TEMP', 'TMP', 'SHELL',
+            'LANG', 'LC_ALL', 'TERM', 'COMSPEC', 'PATHEXT', 'SystemRoot', 'WINDIR']
+           if name in os.environ}
+    env['MUSE_PLUGIN_DATA_DIR'] = str(data)
+    env['GH_TOKEN'] = os.environ.get('GH_TOKEN') or os.environ['GITHUB_TOKEN']
+
+    def invoke(source):
+        payload = json.dumps({'hook_event_name': 'SessionStart', 'source': source,
+                              'cwd': str(project)}).encode()
+        return subprocess.run([python, str(package / 'session_start.py'), '--muse'],
+                              input=payload, capture_output=True, env=env, timeout=120)
+
+    result = invoke('startup')
+    assert result.returncode == 0, result.stderr.decode()
+    assert len(result.stdout) <= 16384
+    context = json.loads(result.stdout)['hookSpecificOutput']['additionalContext']
+    saved, = data.iterdir()
+    raw = saved.read_bytes()
+    assert str(saved) in context
+    assert hashlib.sha256(raw).hexdigest() in context
+    assert b'Revision: ' in raw and b'--- BEGIN DOCUMENT AGENTS.md' in raw
+    os.utime(saved, (1000000000, 1000000000))
+    repeated = invoke('clear')
+    assert repeated.returncode == 0, repeated.stderr.decode()
+    assert str(saved) in json.loads(repeated.stdout)['hookSpecificOutput']['additionalContext']
+    assert saved.stat().st_mtime == 1000000000
