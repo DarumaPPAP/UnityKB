@@ -133,7 +133,7 @@ def test_incomplete_or_wrong_blob_rejected(monkeypatch, field, value):
              'content': base64.b64encode(raw).decode(),
              'sha': hashlib.sha1(b'blob 4\0' + raw).hexdigest()}
     entry[field] = value
-    monkeypatch.setattr(loader, 'github', lambda *args: entry)
+    monkeypatch.setattr(loader, 'github', lambda *args, **kwargs: entry)
     with pytest.raises(ValueError):
         loader.read_file(REVISION, INDEX)
 
@@ -257,3 +257,26 @@ def test_github_env_reconstructs_windows_config_dir(monkeypatch):
     assert env['GH_CONFIG_DIR'] == str(Path(app_data) / 'GitHub CLI')
     monkeypatch.setenv('GH_CONFIG_DIR', 'custom')
     assert loader.github_env()['GH_CONFIG_DIR'] == 'custom'
+
+
+def test_muse_timeout_reports_failure(project, api, monkeypatch, capsysbinary):
+    monkeypatch.setattr(sys, 'argv', ['session_start.py', '--muse'])
+    payload = json.dumps({'source': 'startup', 'cwd': str(project)}).encode()
+    monkeypatch.setattr(sys, 'stdin', SimpleNamespace(buffer=io.BytesIO(payload)))
+    clock = iter([0, 0, 100])
+    monkeypatch.setattr(loader, 'monotonic', lambda: next(clock))
+    run = subprocess.run
+    timeouts = []
+
+    def stall(args, **kwargs):
+        timeouts.append(kwargs['timeout'])
+        if len(timeouts) == 1:
+            return run(args, **kwargs)
+        raise subprocess.TimeoutExpired(args, kwargs['timeout'])
+
+    monkeypatch.setattr(subprocess, 'run', stall)
+    assert loader.main() == 0
+    assert timeouts == [110, 10]
+    result = json.loads(capsysbinary.readouterr().out)['hookSpecificOutput']
+    assert '未確認' in result['additionalContext']
+    assert 'Path:' not in result['additionalContext']
