@@ -132,6 +132,24 @@ Set-Content -LiteralPath $pin -Value '0aae3689a319194145e6d76d20d9939500ef570b' 
 
 Pluginの回帰テストは `python -m pytest -q tests/test_unitykb_plugin.py` を実行する。Vault検証のテスト（`meta/tools/tests`）とは分け、既存CIで両方を実行する。API応答の模擬検証と実GitHub認証・Codex Desktopでの実Context注入を区別する。後者と実Agent比較は未実施。本文を供給したことはモデルの理解・遵守・Goal完了制御を保証しない。
 
+## Muse Code 1.4（Windows）
+
+UnityKB内では、信頼した作業ツリーの [AGENTS.md](AGENTS.md) と `.agents/skills/` をCodexと共有する。`muse skills list` で確認する。別のUnity Projectへ規約を供給する場合はUnityKBルートで以下を実行する。親フォルダのCodex用manifestと競合しないよう、hooksをMuse Pluginのルートにする。SkillsはPluginに複製しない。
+
+```powershell
+python --version
+gh auth status --hostname github.com
+muse plugins validate ./plugins/unitykb/hooks
+muse plugins install ./plugins/unitykb/hooks --scope user
+muse plugins inspect unitykb
+```
+
+[共通Python](plugins/unitykb/hooks/session_start.py) と [設定](plugins/unitykb/hooks/.muse-plugin/plugin.json) を確認し、非公開規約を扱える環境でのみ `muse plugins approve unitykb:hook:session-start` を実行する。PATH上のPython 3と認証済みghを使用する。
+
+Unity Projectで新規セッションを開始すると、mainの同一SHAから取得・検証した5文書を `MUSE_PLUGIN_DATA_DIR` 内に全文のSHA-256別に保存する。再開時には取得しない。標準出力の16 KiB制限に合わせて読取指示・パス・ハッシュを返す。初回は規約のRevisionと文書数を回答させ、ファイルの先頭と照合する。読取不可・取得失敗時は規約適用を未確認とする。過去のファイルは自動削除しない。使用中のセッション終了後に不要な `unitykb-*.md` を削除できる。
+
+参照（2026-12-25） [Muse Plugin Hooks](https://meta-models.github.io/muse-code-sdk/1.4/guides/plugins/concepts/hooks/)
+
 ## Validator
 
 - S1〜S9: Vault構成、YAML、リンク、Git Index/Commit。

@@ -9,6 +9,7 @@ from pathlib import Path, PurePosixPath
 import re
 import subprocess
 import sys
+import tempfile
 from urllib.parse import quote
 
 
@@ -103,15 +104,38 @@ def load_session(cwd, data_dir, experiment_revision=None):
     return build_context(revision, documents)
 
 
+def muse_context(context, data_dir):
+    """Museの標準出力上限に収まるよう、検証済み全文を専用領域に保存する。"""
+    raw = context.encode('utf-8')
+    digest = hashlib.sha256(raw).hexdigest()
+    data_dir.mkdir(parents=True, exist_ok=True)
+    path = data_dir / f'unitykb-{digest}.md'
+    with tempfile.NamedTemporaryFile(dir=data_dir, delete=False) as output:
+        temporary = Path(output.name)
+    try:
+        temporary.write_bytes(raw)
+        temporary.replace(path)
+    finally:
+        temporary.unlink(missing_ok=True)
+    return (f'作業前にUnityKB規約全文を読み、読めない場合は未確認と報告してください。\n'
+            f'Path: {path}\nSHA-256: {digest}')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--plain', action='store_true', help='show the exact context for the current workspace')
     parser.add_argument('--experiment-revision', help='fixed SHA for local verification')
+    parser.add_argument('--muse', action='store_true', help='use the Muse Code plugin data directory')
     args = parser.parse_args()
     try:
-        cwd = Path.cwd() if args.plain else Path(json.loads(sys.stdin.buffer.read().decode('utf-8'))['cwd']).resolve()
+        payload = {} if args.plain else json.loads(sys.stdin.buffer.read().decode('utf-8'))
+        if args.muse and payload['source'] != 'startup':
+            return 0
+        cwd = Path.cwd() if args.plain else Path(payload['cwd']).resolve()
         data_dir = Path(os.environ['PLUGIN_DATA']) if 'PLUGIN_DATA' in os.environ else None
-        context = load_session(cwd, data_dir, args.experiment_revision)
+        context = load_session(cwd, None if args.muse else data_dir, args.experiment_revision)
+        if args.muse and context:
+            context = muse_context(context, Path(os.environ['MUSE_PLUGIN_DATA_DIR']))
         if not args.plain:
             context = json.dumps({'hookSpecificOutput': {'hookEventName': 'SessionStart',
                                                           **({'additionalContext': context} if context else {})}}, ensure_ascii=False)

@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "name": "unitykb",
+  "displayName": "UnityKB",
+  "version": "0.1.0",
+  "description": "Unity Projectの新規セッションでUnityKB mainの規約を参照する。",
+  "compat": {
+    "source": "native",
+    "manifestDir": ".muse-plugin"
+  },
+  "capabilities": {
+    "skills": [],
+    "commands": [],
+    "hooks": [
+      {
+        "id": "session-start",
+        "event": "SessionStart",
+        "command": [
+          "python",
+          "./session_start.py",
+          "--muse"
+        ],
+        "timeoutMs": 120000
+      }
+    ],
+    "mcpServers": [],
+    "reminders": []
+  }
+}

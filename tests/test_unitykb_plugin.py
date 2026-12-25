@@ -174,3 +174,35 @@ def test_package_wiring():
     entry = marketplace['plugins'][0]
     assert entry['name'] == manifest['name']
     assert (PLUGIN.parents[1] / entry['source']['path']).resolve() == PLUGIN
+
+
+def test_muse_session_start(project, api, monkeypatch, capsysbinary, tmp_path):
+    package = PLUGIN / 'hooks'
+    manifest = json.loads((package / '.muse-plugin/plugin.json').read_bytes())
+    hook, = manifest['capabilities']['hooks']
+    assert hook['event'] == 'SessionStart'
+    assert (package / hook['command'][1]).resolve() == Path(loader.__file__).resolve()
+    monkeypatch.setattr(sys, 'argv', hook['command'][1:])
+    data = tmp_path / 'Muse Data'
+    monkeypatch.setenv('MUSE_PLUGIN_DATA_DIR', str(data))
+
+    def invoke(source):
+        payload = json.dumps({'source': source, 'cwd': str(project)}).encode()
+        monkeypatch.setattr(sys, 'stdin', SimpleNamespace(buffer=io.BytesIO(payload)))
+        return loader.main()
+
+    assert invoke('resume') == 0
+    assert api[1] == [] and not data.exists()
+    assert invoke('startup') == 0
+    output = capsysbinary.readouterr().out
+    assert len(output) <= 16384
+    result = json.loads(output)['hookSpecificOutput']
+    assert result['hookEventName'] == 'SessionStart'
+    saved, = data.iterdir()
+    raw = saved.read_bytes()
+    assert str(saved) in result['additionalContext']
+    assert hashlib.sha256(raw).hexdigest() in result['additionalContext']
+    assert_payload(raw.decode(), LATEST, api[0][LATEST], ['AGENTS.md', INDEX, *DOCS])
+    del api[0][LATEST][DOCS[-1]]
+    assert invoke('startup') == 1
+    assert not capsysbinary.readouterr().out
