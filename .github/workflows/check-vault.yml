@@ -30,5 +30,27 @@ jobs:
         run: python -m pytest -q meta/tools/tests
       - name: Test UnityKB Plugin
         run: python -m pytest -q tests/test_unitykb_plugin.py
+        env:
+          GH_TOKEN: ${{ github.token }}
       - name: Check Vault (S1-S10, GitHub origin URL only)
         run: python meta/tools/check_vault.py
+
+  plugin-windows:
+    name: UnityKB Plugin (Windows)
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout (read only)
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Setup Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - name: Install validation dependencies
+        run: python -m pip install -r meta/tools/requirements-test.txt
+      - name: Test UnityKB Plugin
+        run: python -m pytest -q tests/test_unitykb_plugin.py
+        env:
+          GH_TOKEN: ${{ github.token }}
