@@ -5,6 +5,7 @@ import hashlib
 import io
 import json
 import os
+import shutil
 from pathlib import Path
 import subprocess
 import sys
@@ -206,12 +207,12 @@ def test_muse_session_start(project, api, monkeypatch, capsysbinary, tmp_path):
     assert hashlib.sha256(raw).hexdigest() in result['additionalContext']
     assert_payload(raw.decode(), LATEST, api[0][LATEST], ['AGENTS.md', INDEX, *DOCS])
     # 同一内容の再実行では書き直さず、clear/compact/forkでもポインタを再提示する。
-    os.utime(saved, (0, 0))
+    os.utime(saved, (1000000000, 1000000000))
     for source in ['startup', 'clear', 'compact', 'fork']:
         assert invoke(source) == 0
         repeated = json.loads(capsysbinary.readouterr().out)['hookSpecificOutput']
         assert str(saved) in repeated['additionalContext']
-        assert saved.stat().st_mtime == 0
+        assert saved.stat().st_mtime == 1000000000
     del api[0][LATEST][DOCS[-1]]
     # 取得失敗はモデルへ未確認として伝え、部分的なポインタは返さない。
     assert invoke('startup') == 0
@@ -280,3 +281,56 @@ def test_muse_timeout_reports_failure(project, api, monkeypatch, capsysbinary):
     result = json.loads(capsysbinary.readouterr().out)['hookSpecificOutput']
     assert '未確認' in result['additionalContext']
     assert 'Path:' not in result['additionalContext']
+
+
+@pytest.mark.skipif(sys.platform != 'win32', reason='Windows only')
+def test_roaming_app_data_on_windows(monkeypatch):
+    app_data = loader.roaming_app_data()
+    assert app_data and Path(app_data).is_dir()
+    for name in ['GH_CONFIG_DIR', 'AppData', 'APPDATA']:
+        monkeypatch.delenv(name, raising=False)
+    env = loader.github_env()
+    assert env['GH_CONFIG_DIR'] == str(Path(app_data) / 'GitHub CLI')
+
+
+@pytest.mark.skipif(not (os.environ.get('GH_TOKEN') or os.environ.get('GITHUB_TOKEN')),
+                    reason='GH_TOKEN is required for the real GitHub API')
+def test_muse_subprocess_real_api(project, tmp_path):
+    """hookと同じargv・stdin・制限環境で起動し、実APIから保存まで確認する。
+
+    GH_TOKENはCI専用の注入であり、実hookへtokenが渡ることの確認ではない。
+    認証情報の発見はWindows実機確認の対象として残る。
+    """
+    package = PLUGIN / 'hooks'
+    manifest = json.loads((package / '.muse-plugin/plugin.json').read_bytes())
+    hook, = manifest['capabilities']['hooks']
+    python = shutil.which(hook['command'][0])
+    assert python, hook['command'][0]
+    data = tmp_path / 'Muse Data'
+    env = {name: os.environ[name] for name in
+           ['PATH', 'HOME', 'USER', 'LOGNAME', 'TMPDIR', 'TEMP', 'TMP', 'SHELL',
+            'LANG', 'LC_ALL', 'TERM', 'COMSPEC', 'PATHEXT', 'SystemRoot', 'WINDIR']
+           if name in os.environ}
+    env['MUSE_PLUGIN_DATA_DIR'] = str(data)
+    env['GH_TOKEN'] = os.environ.get('GH_TOKEN') or os.environ['GITHUB_TOKEN']
+
+    def invoke(source):
+        payload = json.dumps({'hook_event_name': 'SessionStart', 'source': source,
+                              'cwd': str(project)}).encode()
+        return subprocess.run([python, str(package / 'session_start.py'), '--muse'],
+                              input=payload, capture_output=True, env=env, timeout=120)
+
+    result = invoke('startup')
+    assert result.returncode == 0, result.stderr.decode()
+    assert len(result.stdout) <= 16384
+    context = json.loads(result.stdout)['hookSpecificOutput']['additionalContext']
+    saved, = data.iterdir()
+    raw = saved.read_bytes()
+    assert str(saved) in context
+    assert hashlib.sha256(raw).hexdigest() in context
+    assert b'Revision: ' in raw and b'--- BEGIN DOCUMENT AGENTS.md' in raw
+    os.utime(saved, (1000000000, 1000000000))
+    repeated = invoke('clear')
+    assert repeated.returncode == 0, repeated.stderr.decode()
+    assert str(saved) in json.loads(repeated.stdout)['hookSpecificOutput']['additionalContext']
+    assert saved.stat().st_mtime == 1000000000
