@@ -33,15 +33,23 @@ description: Unity 6以降のURPなどで、既存のRenderer・Material更新�
 - 単一スロットなら `new Material(targetRenderer.sharedMaterial)` を `sharedMaterial` に割り当てる。複数なら `sharedMaterials` の対象要素だけを差し替えて配列を再設定する。共有Asset本体を書き換えず、毎フレームの複製や配列取得を避ける。
 - 所有者の終了時（例として `OnDestroy`）に、生存するRendererがまだ自分の複製を参照していれば元の割当を戻す。最後の利用終了後に自分が生成したMaterialだけを `Destroy` する。無効化・再有効化やプール再利用時の既存契約を守る。
 
+### MPBからMaterialへ色を移す場合（Unity 6.0）
+
+- 旧API、Shaderのプロパティ型・属性、実行時の色空間を確認する。`MaterialPropertyBlock.SetColor` は入力をsRGBとして扱い、Linear環境でRGBを変換する。`Material.SetColor` の変換はプロパティの宣言にも依存する。同じ値を渡すだけで見た目が一致するとは限らない。
+- 旧MPBの `SetColor` と同じsRGB入力を維持する場合、`QualitySettings.activeColorSpace == ColorSpace.Linear` で対象が `[HDR]` のColorまたは `[Gamma]` のColor/Vectorなら、`Material.SetColor` に変換前の色を渡す。自動変換があるため手動変換を重ねない。対象にこれらの属性がなく自動変換されない場合に限り、補間後の色を `Color.linear` で変換して渡す（RGBのみ、Alphaは維持）。Gamma環境では手動変換しない。
+- Unity 6.0の公開C#実装では `Material.SetColor` と `Material.SetVector` は同じ内部入口を呼ぶ。API名だけで変換の有無を判断しない。公式仕様と対象Shaderの宣言を照合し、対象版での実際の表示を確認する。同じ色・変換条件の複数スロットではループの前で一度だけ手動変換する。元から生の数値を渡すUV等には適用しない。
+- 変換理由と処理内容を日本語で簡潔にコメントする。例「自動変換のないプロパティで旧MPBと同じ明るさを保つため、Linear環境だけRGBを変換する。」
+
 ### 適用例：発光色とLightの同期
 
-Animatorを追加しない依頼ではスクリプト制御を維持する。設定済みのプロパティ名をID化し、移行した現在色を `GetColor` で遷移開始時に取得する。線形補間なら `Color.Lerp(startColor, targetColor, t)` を `SetColor` で反映し、途中反転時も現在色から始める。毎フレーム開始色を取り直さない。`Light.color` 自体をMPB使用の原因に含めず、元の同期・補間を保つ。
+Animatorを追加しない依頼ではスクリプト制御を維持する。初回の色適用より先にプロパティIDと対象Materialを初期化する。途中反転時に現在色から再開する仕様なら、補間と同じ色空間で現在色を保持し、次の遷移開始時に取得する。Shader用に変換した色を補間に戻さない。毎フレーム開始色を取り直さない。`Light.color` 自体をMPB使用の原因に含めず、元の同期・補間を保つ。
 
 発光が `_EMISSION` で制御され、黒で同等に消灯できる場合は、Keywordを有効のまま発光RGBを黒にする案を比較する。HDR値、発光Map、GI、消灯中のGPU負荷と[PlayerのVariant保持](../../../development/shader-performance/variant-policy.md)を確認する。独自Shaderに同名Keywordを仮定しない。
 
 ## 3. 結果を分けて報告する
 
 - **挙動**：初期・中間・終端・途中反転、別個体への波及、別スロット、破棄・再生成を確認。変更したSourceの規約Review、利用可能なCompile・Testを行う。
+- **見た目**：同じ照明・露出で移行前後の初期消灯、補間中、点灯、途中反転を比較する。黒だけでは変換差を検出できないため、中間調とHDR値も確認する。対象のGamma・Linear環境ごとに結果と未検証範囲を記録する。
 - **互換性**：同じCamera・Pass・状態でShader InspectorとFrame Debuggerを再確認し、対象Drawの経路と残る分断理由を記録する。
 - **性能**：[計測指針](../../../domain/rendering/urp/performance/urp-performance-profiling.md)に従い、同一端末・Player・負荷でウォームアップ後のCPU Main / Render Thread、GPU時間、SetPass、Draw、Material数・メモリを比較する。経路復帰だけで高速化やDraw削減を主張しない。
 
@@ -50,3 +58,5 @@ Animatorを追加しない依頼ではスクリプト制御を維持する。設
 ## 公式資料（2026-12-23確認）
 
 [互換条件](https://docs.unity3d.com/6000.0/Documentation/Manual/SRPBatcher-Materials.html) / [Frame Debugger](https://docs.unity3d.com/6000.0/Documentation/Manual/SRPBatcher-Profile.html) / [MPBの優先順位と解除](https://docs.unity3d.com/6000.0/Documentation/ScriptReference/Renderer.SetPropertyBlock.html) / [Materialの複製](https://docs.unity3d.com/6000.0/Documentation/ScriptReference/Material-ctor.html)
+
+色変換（2026-12-28確認） [MaterialPropertyBlock.SetColor](https://docs.unity3d.com/6000.0/Documentation/ScriptReference/MaterialPropertyBlock.SetColor.html) / [Material.SetColor](https://docs.unity3d.com/6000.0/Documentation/ScriptReference/Material.SetColor.html) / [Material.SetVector](https://docs.unity3d.com/6000.0/Documentation/ScriptReference/Material.SetVector.html) / [QualitySettings.activeColorSpace](https://docs.unity3d.com/6000.0/Documentation/ScriptReference/QualitySettings-activeColorSpace.html) / [MaterialのC#実装（固定SHA）](https://github.com/Unity-Technologies/UnityCsReference/blob/148f752d2b400d2bb2ac9d90bdcfa4e40c9c7b57/Runtime/Export/Shaders/Material.cs#L124-L127) / [Color.linearのC#実装（固定SHA）](https://github.com/Unity-Technologies/UnityCsReference/blob/148f752d2b400d2bb2ac9d90bdcfa4e40c9c7b57/Runtime/Export/Math/Color.cs#L180-L185)
