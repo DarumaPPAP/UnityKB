@@ -432,6 +432,9 @@ def validate(root: Path, *, pre_commit: bool = False, verify_remote: bool = Fals
             if is_tech_source_path(rel) or is_skill_resource(rel):
                 # 外部SourceとSkillの任意リソースは原来のディレクトリ名を維持する。
                 continue
+            # Muse Codeのネイティブmanifestに必須のディレクトリ名。
+            if rel.as_posix() == "plugins/unitykb/hooks/.muse-plugin":
+                continue
             if not (FOLDER_NAME.fullmatch(path.name) or VERSION_FOLDER.fullmatch(path.name)):
                 append(findings, "S2", "ERROR", rel.as_posix(), "フォルダ名はkebab-caseまたはVersion系統形式にしてください")
         elif path.suffix.lower() == ".md":
