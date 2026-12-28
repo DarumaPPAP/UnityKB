@@ -36,8 +36,9 @@ description: Unity 6以降のURPなどで、既存のRenderer・Material更新�
 ### MPBからMaterialへ色を移す場合（Unity 6.0）
 
 - 旧API、Shaderのプロパティ型・属性、実行時の色空間を確認する。`MaterialPropertyBlock.SetColor` は入力をsRGBとして扱い、Linear環境でRGBを変換する。`Material.SetColor` の変換はプロパティの宣言にも依存する。同じ値を渡すだけで見た目が一致するとは限らない。
-- 旧MPBの色変換を明示的に再現する場合、補間後の色を `QualitySettings.activeColorSpace == ColorSpace.Linear` のときだけ `Color.linear` で変換し、Gammaではそのまま使う。`Material.SetVector` で渡して追加の色変換を避ける。同じ色を複数スロットに渡す場合はループの前で一度だけ変換する。元から生の数値を渡すUV等の `SetVector` には適用しない。
-- 変換理由と処理内容を日本語で簡潔にコメントする。例「旧MPBと同じ明るさを保つため、Linear環境だけRGBを変換し、SetVectorでそのまま渡す。」
+- 旧MPBの `SetColor` と同じsRGB入力を維持する場合、`QualitySettings.activeColorSpace == ColorSpace.Linear` で対象が `[HDR]` のColorまたは `[Gamma]` のColor/Vectorなら、`Material.SetColor` に変換前の色を渡す。自動変換があるため手動変換を重ねない。対象にこれらの属性がなく自動変換されない場合に限り、補間後の色を `Color.linear` で変換して渡す（RGBのみ、Alphaは維持）。Gamma環境では手動変換しない。
+- Unity 6.0の公開C#実装では `Material.SetColor` と `Material.SetVector` は同じ内部入口を呼ぶ。API名だけで変換の有無を判断しない。公式仕様と対象Shaderの宣言を照合し、対象版での実際の表示を確認する。同じ色・変換条件の複数スロットではループの前で一度だけ手動変換する。元から生の数値を渡すUV等には適用しない。
+- 変換理由と処理内容を日本語で簡潔にコメントする。例「自動変換のないプロパティで旧MPBと同じ明るさを保つため、Linear環境だけRGBを変換する。」
 
 ### 適用例：発光色とLightの同期
 
@@ -58,4 +59,4 @@ Animatorを追加しない依頼ではスクリプト制御を維持する。初
 
 [互換条件](https://docs.unity3d.com/6000.0/Documentation/Manual/SRPBatcher-Materials.html) / [Frame Debugger](https://docs.unity3d.com/6000.0/Documentation/Manual/SRPBatcher-Profile.html) / [MPBの優先順位と解除](https://docs.unity3d.com/6000.0/Documentation/ScriptReference/Renderer.SetPropertyBlock.html) / [Materialの複製](https://docs.unity3d.com/6000.0/Documentation/ScriptReference/Material-ctor.html)
 
-色変換（2026-12-28確認） [MaterialPropertyBlock.SetColor](https://docs.unity3d.com/6000.0/Documentation/ScriptReference/MaterialPropertyBlock.SetColor.html) / [Material.SetColor](https://docs.unity3d.com/6000.0/Documentation/ScriptReference/Material.SetColor.html) / [Material.SetVector](https://docs.unity3d.com/6000.0/Documentation/ScriptReference/Material.SetVector.html)
+色変換（2026-12-28確認） [MaterialPropertyBlock.SetColor](https://docs.unity3d.com/6000.0/Documentation/ScriptReference/MaterialPropertyBlock.SetColor.html) / [Material.SetColor](https://docs.unity3d.com/6000.0/Documentation/ScriptReference/Material.SetColor.html) / [Material.SetVector](https://docs.unity3d.com/6000.0/Documentation/ScriptReference/Material.SetVector.html) / [QualitySettings.activeColorSpace](https://docs.unity3d.com/6000.0/Documentation/ScriptReference/QualitySettings-activeColorSpace.html) / [MaterialのC#実装（固定SHA）](https://github.com/Unity-Technologies/UnityCsReference/blob/148f752d2b400d2bb2ac9d90bdcfa4e40c9c7b57/Runtime/Export/Shaders/Material.cs#L124-L127) / [Color.linearのC#実装（固定SHA）](https://github.com/Unity-Technologies/UnityCsReference/blob/148f752d2b400d2bb2ac9d90bdcfa4e40c9c7b57/Runtime/Export/Math/Color.cs#L180-L185)
